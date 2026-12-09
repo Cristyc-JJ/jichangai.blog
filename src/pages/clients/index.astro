@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { CLIENTS } from '@/data/clients';
+---
+
+<BaseLayout
+  title="客户端知识库与 AI 代理配置指南"
+  description="覆盖 Clash Verge Rev、Mihomo 内核、Shadowrocket、sing-box 与 v2rayN 的平台支持、协议兼容、官方渠道与 AI 工具分流配置说明。"
+  canonicalPath="/clients/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>客户端知识库</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">CLIENT KNOWLEDGE BASE // 03 ARCHIVE</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.5rem);">客户端知识库与订阅配置</h1>
+      <p class="section-desc">
+        所有客户端均为独立第三方开源或商业软件，与本站及机场品牌无隶属关系。建议始终通过官方 GitHub 或官方应用商店下载。
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:18px; margin-top:28px;">
+        {
+          CLIENTS.map((c) => (
+            <article class="card" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <h2 style="margin:0; font-size:1.12rem;"><a href={c.guideHref}>{c.name}</a></h2>
+                <span class="badge badge--info">{c.kernel}</span>
+              </div>
+              <p style="margin:0; font-size:0.87rem; color:var(--ink-secondary); flex:1;">{c.summary}</p>
+              <div style="font-size:0.82rem; color:var(--ink-muted);">
+                <div><strong>AI 适配场景：</strong>{c.aiSuitability}</div>
+                <div style="margin-top:4px;"><strong>支持平台：</strong>{c.platforms.join(' / ')}</div>
+              </div>
+              <a href={c.guideHref} class="btn btn--dark btn--sm" style="align-self:flex-start;">查看配置指南 →</a>
+            </article>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

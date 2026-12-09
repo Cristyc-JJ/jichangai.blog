@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { AI_TOOLS, AI_CATEGORY_META } from '@/data/ai-tools';
+---
+
+<BaseLayout
+  title="AI 工具目录总览（36 款 AI 产品纯百科档案）"
+  description="爱(AI)机场 AI 工具目录：覆盖 ChatGPT、Claude、Gemini、Claude Code、OpenAI Codex、Cursor、Midjourney、Suno 等 36 款产品独立档案与网络需求。"
+  canonicalPath="/ai/tools/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/ai/">AI 专区</a><span>/</span><span>全部 AI 工具</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">ALL AI TOOLS // {AI_TOOLS.length} ENTITIES</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.5rem);">AI 工具实体目录（纯信息百科）</h1>
+      <p class="section-desc">
+        同一厂商的不同模型、客户端与命令行工具（如 ChatGPT 与 OpenAI Codex、Claude 与 Claude Code、Gemini 与 Gemini CLI）均独立建档。本目录不提供任何账号销售或充值入口。
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin:22px 0;">
+        {Object.values(AI_CATEGORY_META).map((c) => (
+          <a href={c.href} class="btn btn--outline btn--sm">{c.label}</a>
+        ))}
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(275px, 1fr)); gap:14px;">
+        {
+          AI_TOOLS.map((tool) => (
+            <a href={`/ai/tools/${tool.slug}/`} class="card" style="display:flex; flex-direction:column; gap:10px; padding:18px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img src={tool.logo} alt={`${tool.name} 标识占位`} width="44" height="44" loading="lazy" />
+                <div>
+                  <strong style="display:block; font-size:1rem;">{tool.name}</strong>
+                  <span style="font-size:0.78rem; color:var(--ink-muted);">{tool.developer} · {AI_CATEGORY_META[tool.category].shortLabel}</span>
+                </div>
+              </div>
+              <p style="margin:0; font-size:0.84rem; color:var(--ink-secondary); flex:1;">{tool.description}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                {tool.platforms.slice(0, 4).map((p) => <span class="badge badge--neutral">{p}</span>)}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

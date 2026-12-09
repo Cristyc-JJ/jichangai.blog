@@ -1,0 +1,147 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import FaqSection from '@/components/FaqSection.astro';
+import { AI_TOOLS, AI_CATEGORY_META, type AiToolEntity } from '@/data/ai-tools';
+import { SITE_CONFIG } from '@/config/site';
+
+export function getStaticPaths() {
+  return AI_TOOLS.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: AiToolEntity;
+}
+
+const { tool } = Astro.props;
+const cat = AI_CATEGORY_META[tool.category];
+const relatedToolEntities = AI_TOOLS.filter((t) => tool.relatedTools.includes(t.slug));
+
+const toolFaqs = [
+  {
+    q: `${tool.name} 连接失败或加载超时怎么排查？`,
+    a: `优先按四步排查：1）访问 ${tool.developer} 官方渠道确认上游服务是否正在维护；2）核对当前出口地区是否位于支持范围（地区敏感度：${tool.networkProfile.regionSensitivity}）；3）若使用桌面或终端形态，在 Clash Verge Rev 中开启 TUN 模式确保进程流量走代理；4）固定单一地区低丢包节点，避免自动测速频繁切换。`,
+  },
+  {
+    q: `${tool.name} 需要什么样的网络协议与长连接条件？`,
+    a: `${tool.name} 的主要通信形态为 ${tool.networkProfile.protocolFocus}。${tool.networkProfile.note}`,
+  },
+  {
+    q: `爱(AI)机场是否出售 ${tool.name} 账号或提供代充？`,
+    a: `不提供。本页仅作为 ${tool.name} 的公开产品信息与网络技术百科档案，如需使用请前往其官方网站（${tool.officialWebsite}）按官方政策注册或订阅。`,
+  },
+];
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: tool.name,
+  applicationCategory: tool.categoryLabel,
+  operatingSystem: tool.platforms.join(', '),
+  description: tool.description,
+  url: tool.officialWebsite,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI 工具图鉴', item: `${SITE_CONFIG.domain}/ai/tools/` },
+    { '@type': 'ListItem', position: 3, name: tool.name, item: `${SITE_CONFIG.domain}/ai/tools/${tool.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${tool.name} 产品介绍、官方入口与网络连接指南`}
+  description={`${tool.name}（${tool.developer}）功能简介、支持平台、官方入口、账号地区限制与 AI 网络连接注意事项。`}
+  canonicalPath={`/ai/tools/${tool.slug}/`}
+  jsonLd={[softwareSchema, breadcrumbSchema]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/ai/">AI 专区</a><span>/</span><a href={cat.href}>{cat.shortLabel}</a><span>/</span><span>{tool.name}</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col card" style="padding:30px 32px;">
+          <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:22px;">
+            <div style="width:64px;height:64px;border-radius:14px;background:var(--bg-page);border:1px solid var(--border-hairline);padding:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <img src={tool.logo} alt={`${tool.name} Logo`} width="44" height="44" style="width:100%;height:100%;object-fit:contain;" />
+            </div>
+            <div>
+              <div class="section-eyebrow">{cat.label}</div>
+              <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.35rem);">{tool.name}</h1>
+              <div style="font-size:0.86rem; color:var(--ink-muted); margin-top:4px;">
+                开发商：{tool.developer} ｜ 别名：{tool.aliases.join(' / ')} ｜ 核验日期：{tool.verifiedAt}
+              </div>
+            </div>
+          </div>
+
+          <div class="notice-box" style="margin-bottom:24px;">
+            <strong>百科声明：</strong>本页仅提供 {tool.name} 的公开产品介绍与网络使用指南，本站并非 {tool.developer} 官方网站，不提供任何账号出售或代充服务。
+          </div>
+
+          <div class="prose">
+            <h2>1. 产品简介与适用场景</h2>
+            <p>{tool.description}</p>
+            <p><strong>核心用途与适用场景：</strong>{tool.primaryUse}</p>
+
+            <h2>2. 主要功能与支持平台</h2>
+            <ul>
+              <li><strong>主要特性：</strong>{tool.features.join('、')}</li>
+              <li><strong>支持平台：</strong>{tool.platforms.join(' / ')}</li>
+            </ul>
+
+            <h2>3. 账号地区限制与网络连接注意事项</h2>
+            <ul>
+              <li><strong>地区政策敏感度：</strong>{tool.networkProfile.regionSensitivity}</li>
+              <li><strong>长连接 / 流式依赖：</strong>{tool.networkProfile.longConnection ? '较高（依赖持续流式输出或长会话连接）' : '常规（偏重资源加载与文件传输）'}</li>
+              <li><strong>主要通信形态：</strong><code>{tool.networkProfile.protocolFocus}</code></li>
+              <li><strong>网络使用注意：</strong>{tool.networkProfile.note}</li>
+            </ul>
+
+            <h2>4. 官方网站与文档参考</h2>
+            <ul>
+              <li>
+                官方网站入口：<a href={tool.officialWebsite} target="_blank" rel="noopener noreferrer" style="color:var(--accent-violet); text-decoration:underline;">{tool.officialWebsite}</a>
+              </li>
+              <li>
+                官方文档参考：<a href={tool.officialDocumentation} target="_blank" rel="noopener noreferrer" style="color:var(--accent-violet); text-decoration:underline;">{tool.officialDocumentation}</a>
+              </li>
+            </ul>
+          </div>
+
+          <FaqSection title={`${tool.name} 常见问题 FAQ`} eyebrow="AI TOOL FAQ" items={toolFaqs} />
+
+          {
+            relatedToolEntities.length > 0 && (
+              <div style="margin-top:30px; padding-top:20px; border-top:1px solid var(--border-hairline);">
+                <h2 style="font-size:1.08rem; margin:0 0 12px;">关联 AI 工具实体</h2>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  {relatedToolEntities.map((rt) => (
+                    <a href={`/ai/tools/${rt.slug}/`} class="btn btn--outline btn--sm">{rt.name} ({rt.developer})</a>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+
+          <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="/ai/network/" class="btn btn--primary btn--sm">AI 网络指南</a>
+            <a href="/ai/compatibility/" class="btn btn--outline btn--sm">12×8 AI 兼容性矩阵</a>
+            <a href="/rankings/" class="btn btn--outline btn--sm">12 家机场排行榜</a>
+            <a href="/clients/" class="btn btn--outline btn--sm">客户端教程</a>
+          </div>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

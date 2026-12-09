@@ -1,0 +1,192 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports } from '@/data/airports';
+
+const airports = getAllAirports();
+const airportsJson = airports.map((a) => ({
+  slug: a.slug,
+  rank: a.rank,
+  id: a.id,
+  name: a.name,
+  englishName: a.englishName,
+  logo: a.logo,
+  recommendationLevel: a.recommendationLevel,
+  lineType: a.lineType,
+  protocols: a.protocols.join(' / '),
+  nodeCount: a.nodeCount,
+  trafficMultiplier: a.trafficMultiplier,
+  startingMonthly: a.startingMonthly,
+  startingAnnual: a.startingAnnual,
+  startingOneTime: a.startingOneTime ?? '无参考记录',
+  deviceSupport: a.deviceSupport,
+  coupon: a.coupon ? a.coupon.code : '无参考码',
+  aiSummary: a.aiScenarioSummary,
+  limitations: a.limitations.join('；'),
+  registrationUrl: a.registrationUrl,
+}));
+---
+
+<BaseLayout
+  title="12 家机场品牌静态横向对比工具"
+  description="选择 2 至 4 家机场品牌进行静态字段横向对比：价格、流量、周期、线路、协议、倍率、设备、AI 使用资料与套餐限制，不生成无依据综合评分。"
+  canonicalPath="/compare/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>品牌横向对比</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">STATIC BRAND COMPARISON // 12 BRANDS</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.6rem);">12 家机场品牌静态对比工具</h1>
+      <p class="section-desc">
+        勾选任意 2–4 家品牌进行同维度静态字段对比（默认预选前三重点推荐：边缘节点、极连云、光年梯）。不生成无数据依据的综合评分或自动推荐。
+      </p>
+
+      <div class="card" style="margin:22px 0;">
+        <div style="font-size:0.84rem; font-weight:700; margin-bottom:10px;">选择要对比的品牌（固定品牌顺序）：</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;" id="compare-selector">
+          {
+            airports.map((a) => (
+              <label class="compare-pill">
+                <input
+                  type="checkbox"
+                  value={a.slug}
+                  checked={a.rank <= 3}
+                  class="compare-checkbox"
+                />
+                <span>#{String(a.rank).padStart(2, '0')} {a.name}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="compare-table">
+          <thead>
+            <tr id="compare-head-row">
+              <th>对比维度</th>
+              {airports.slice(0, 3).map((a) => (
+                <th>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <img src={a.logo} alt={`${a.name} Logo`} width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid var(--border-hairline);padding:2px;" />
+                    <span>#{String(a.rank).padStart(2, '0')} {a.name}</span>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody id="compare-body">
+            <tr><td>推荐级别</td>{airports.slice(0, 3).map((a) => <td><strong>{a.recommendationLevel}</strong></td>)}</tr>
+            <tr><td>线路架构</td>{airports.slice(0, 3).map((a) => <td>{a.lineType}</td>)}</tr>
+            <tr><td>月付参考</td>{airports.slice(0, 3).map((a) => <td class="tabular">{a.startingMonthly}</td>)}</tr>
+            <tr><td>年付参考</td>{airports.slice(0, 3).map((a) => <td class="tabular">{a.startingAnnual}</td>)}</tr>
+            <tr><td>一次性/不限时</td>{airports.slice(0, 3).map((a) => <td class="tabular">{a.startingOneTime ?? '无参考记录'}</td>)}</tr>
+            <tr><td>协议支持</td>{airports.slice(0, 3).map((a) => <td>{a.protocols.join(' / ')}</td>)}</tr>
+            <tr><td>节点与倍率</td>{airports.slice(0, 3).map((a) => <td>{a.nodeCount} · {a.trafficMultiplier}</td>)}</tr>
+            <tr><td>设备支持</td>{airports.slice(0, 3).map((a) => <td style="font-size:0.84rem;">{a.deviceSupport}</td>)}</tr>
+            <tr><td>参考优惠码</td>{airports.slice(0, 3).map((a) => <td class="mono" style="font-weight:700;">{a.coupon?.code ?? '无'}</td>)}</tr>
+            <tr><td>AI 使用资料</td>{airports.slice(0, 3).map((a) => <td style="font-size:0.84rem;">{a.aiScenarioSummary}</td>)}</tr>
+            <tr><td>已知局限</td>{airports.slice(0, 3).map((a) => <td style="font-size:0.82rem; color:var(--ink-secondary);">{a.limitations.join('；')}</td>)}</tr>
+            <tr>
+              <td>入口</td>
+              {airports.slice(0, 3).map((a) => (
+                <td style="white-space:nowrap;">
+                  <a href={`/brands/${a.slug}/`} class="btn btn--outline btn--sm">查看品牌</a>
+                  <a href={a.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">进入注册</a>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ airportsJson }}>
+  const checkboxes = document.querySelectorAll('.compare-checkbox');
+  const headRow = document.getElementById('compare-head-row');
+  const tbody = document.getElementById('compare-body');
+
+  function renderCompare() {
+    const selectedSlugs = Array.from(checkboxes)
+      .filter((c) => c.checked)
+      .map((c) => c.value);
+    const selected = airportsJson.filter((a) => selectedSlugs.includes(a.slug));
+    if (selected.length === 0) return;
+
+    headRow.innerHTML =
+      '<th>对比维度</th>' +
+      selected
+        .map(
+          (a) =>
+            `<th><div style="display:flex;align-items:center;gap:8px;"><img src="${a.logo}" alt="${a.name} Logo" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid #E5E8F0;padding:2px;" /><span>#${String(a.rank).padStart(2, '0')} ${a.name}</span></div></th>`
+        )
+        .join('');
+
+    const rows = [
+      ['推荐级别', (a) => `<strong>${a.recommendationLevel}</strong>`],
+      ['线路架构', (a) => a.lineType],
+      ['月付参考', (a) => a.startingMonthly],
+      ['年付参考', (a) => a.startingAnnual],
+      ['一次性/不限时', (a) => a.startingOneTime],
+      ['协议支持', (a) => a.protocols],
+      ['节点与倍率', (a) => `${a.nodeCount} · ${a.trafficMultiplier}`],
+      ['设备支持', (a) => `<span style="font-size:0.84rem;">${a.deviceSupport}</span>`],
+      ['参考优惠码', (a) => `<span class="mono" style="font-weight:700;">${a.coupon}</span>`],
+      ['AI 使用资料', (a) => `<span style="font-size:0.84rem;">${a.aiSummary}</span>`],
+      ['已知局限', (a) => `<span style="font-size:0.82rem;color:#4B5368;">${a.limitations}</span>`],
+      [
+        '操作入口',
+        (a) =>
+          `<a href="/brands/${a.slug}/" class="btn btn--outline btn--sm">查看品牌</a> <a href="${a.registrationUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">进入注册</a>`,
+      ],
+    ];
+
+    tbody.innerHTML = rows
+      .map(([label, fn]) => `<tr><td>${label}</td>${selected.map((a) => `<td>${fn(a)}</td>`).join('')}</tr>`)
+      .join('');
+  }
+
+  checkboxes.forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const checked = Array.from(checkboxes).filter((c) => c.checked);
+      if (checked.length === 0) {
+        cb.checked = true;
+        return;
+      }
+      if (checked.length > 4) {
+        cb.checked = false;
+        return;
+      }
+      renderCompare();
+    });
+  });
+</script>
+
+<style>
+  .compare-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-page);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .compare-pill:has(input:checked) {
+    background: var(--accent-violet-soft);
+    border-color: var(--accent-violet);
+    color: var(--accent-violet-deep);
+  }
+</style>

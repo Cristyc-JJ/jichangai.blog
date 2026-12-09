@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports, getAllPlansFlat } from '@/data/airports';
+
+const airports = getAllAirports();
+const allPlans = getAllPlansFlat();
+---
+
+<BaseLayout
+  title="12 家机场统一套餐价格中心（月付 → 季付 → 半年付 → 年付 → 一次性）"
+  description="汇总边缘节点、极连云、光年梯等 12 家机场品牌的静态套餐价格表，支持按品牌静态筛选，按月付→季付→半年付→年付→一次性固定展示。"
+  canonicalPath="/plans/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>套餐价格中心</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">STATIC PLAN CENTER // 12 BRANDS · {allPlans.length} PLANS</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.6rem);">12 家机场统一套餐价格中心</h1>
+      <p class="section-desc">
+        统一按照「月付 → 季付 → 半年付 → 年付 → 一次性」静态周期展示。支持按品牌静态筛选，不提供自动套餐推荐、不改写原始价格。
+      </p>
+
+      <div id="cost-formula" class="notice-box" style="margin:22px 0;">
+        <strong>价格核对说明：</strong>边缘节点年付参考存在 ¥89 与 ¥98 不同记录；各品牌优惠码与多周期折扣请以进入注册后当前结算页面为准。一次性不限时流量包不折算为月均单价。
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;" role="group" aria-label="按品牌静态筛选">
+        <button type="button" class="btn btn--dark btn--sm plan-brand-btn" data-brand="all">全部 12 家 ({allPlans.length})</button>
+        {airports.map((a) => (
+          <button type="button" class="btn btn--outline btn--sm plan-brand-btn" data-brand={a.slug}>
+            {String(a.rank).padStart(2, '0')} {a.name}
+          </button>
+        ))}
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="plans-master-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>计费周期</th>
+              <th>流量额度</th>
+              <th>参考价格</th>
+              <th>流量倍率</th>
+              <th>参考优惠码</th>
+              <th>备注与操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              allPlans.map((p) => (
+                <tr data-brand={p.brandSlug}>
+                  <td>
+                    <a href={`/brands/${p.brandSlug}/`} style="font-weight:800; color:var(--accent-violet-deep);">
+                      #{String(p.brandRank).padStart(2, '0')} {p.brandName}
+                    </a>
+                  </td>
+                  <td style="font-weight:700;">{p.name}</td>
+                  <td><span class="badge badge--neutral">{p.cycle}</span></td>
+                  <td class="tabular">{p.traffic}</td>
+                  <td class="tabular" style="font-weight:800;">{p.price}</td>
+                  <td>{p.multiplier}</td>
+                  <td class="mono" style="font-weight:700;">{p.couponCode ?? '—'}</td>
+                  <td style="font-size:0.82rem; color:var(--ink-secondary);">
+                    <div>{p.note ?? '以当前套餐页面为准'}</div>
+                    <div style="margin-top:6px; display:flex; gap:6px;">
+                      <a href={`/brands/${p.brandSlug}/`} class="btn btn--outline btn--sm">查看品牌</a>
+                      <a href={p.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">进入注册</a>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.plan-brand-btn');
+  const rows = document.querySelectorAll<HTMLTableRowElement>('#plans-master-table tbody tr');
+
+  function applyBrandFilter(slug: string) {
+    btns.forEach((b) => {
+      const active = b.dataset.brand === slug;
+      b.classList.toggle('btn--dark', active);
+      b.classList.toggle('btn--outline', !active);
+    });
+    rows.forEach((r) => {
+      r.style.display = slug === 'all' || r.dataset.brand === slug ? '' : 'none';
+    });
+  }
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => applyBrandFilter(btn.dataset.brand || 'all'));
+  });
+
+  // Support ?brand=slug deep link from homepage/brand cards
+  const params = new URLSearchParams(window.location.search);
+  const initialBrand = params.get('brand');
+  if (initialBrand) applyBrandFilter(initialBrand);
+</script>

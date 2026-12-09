@@ -1,0 +1,137 @@
+---
+import JsonLd from '@/components/JsonLd.astro';
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  title?: string;
+  eyebrow?: string;
+  items: FaqItem[];
+  emitSchema?: boolean;
+}
+
+const { title = '常见问题 FAQ', eyebrow = 'FAQ // FREQUENTLY ASKED QUESTIONS', items, emitSchema = true } = Astro.props;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+{
+  items.length > 0 && (
+    <section class="faq-block" aria-labelledby="faq-section-heading">
+      {emitSchema && <JsonLd data={faqSchema} />}
+      <div class="faq-head">
+        <span class="mono faq-eyebrow">{eyebrow}</span>
+        <h2 id="faq-section-heading" class="faq-heading">{title}</h2>
+      </div>
+
+      <div class="faq-sheet">
+        {items.map((item, idx) => (
+          <details class="faq-row" open={idx < 2}>
+            <summary class="faq-q">
+              <span>{item.q}</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">
+              <p>{item.a}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .faq-block {
+    margin-top: 38px;
+  }
+
+  .faq-head {
+    margin-bottom: 16px;
+  }
+
+  .faq-eyebrow {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .faq-heading {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .faq-sheet {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .faq-row {
+    border-bottom: 1px solid #EEF0F6;
+  }
+
+  .faq-row:last-child {
+    border-bottom: none;
+  }
+
+  .faq-q {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    cursor: pointer;
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-plus {
+    font-size: 1.1rem;
+    color: var(--ink-muted);
+    transition: transform 0.16s ease;
+    flex-shrink: 0;
+  }
+
+  .faq-row[open] .faq-plus {
+    transform: rotate(45deg);
+    color: var(--accent-violet);
+  }
+
+  .faq-a {
+    padding: 0 20px 16px;
+  }
+
+  .faq-a p {
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+  }
+</style>

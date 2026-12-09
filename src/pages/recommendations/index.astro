@@ -1,0 +1,141 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import FaqSection from '@/components/FaqSection.astro';
+import { getAllAirports } from '@/data/airports';
+import { RANKING_NOTICE } from '@/config/rankings';
+import { SITE_CONFIG } from '@/config/site';
+
+const airports = getAllAirports();
+
+const recFaqs = [
+  {
+    q: '机场推荐如何按自己的需求选择？',
+    a: '先明确主要用途：纯文字对话（ChatGPT/Claude）优先考察 50GB–120GB 月付入门档；AI 编程与终端代理（Claude Code/Codex/Cursor）优先关注 1x 倍率专线、晚高峰低丢包与 TUN 模式兼容；图像视频创作（Midjourney/Sora）则优先核对 200GB–1TB 档位单位流量成本。',
+  },
+  {
+    q: 'IPLC 和 IEPL 专线有什么区别？',
+    a: 'IPLC 是传统国际私有租用线路，IEPL 是基于以太网封装的国际以太网专线。两者在跨境段均可减少公网国际出口晚高峰拥堵概率，但具体体验仍取决于入口带宽冗余、落地出口质量和并发负载，不能仅凭线路简称等同于绝对稳定。',
+  },
+  {
+    q: '机场月付与年付有什么区别？',
+    a: '月付单次成本低，适合首次测试本地宽带运营商（电信/联通/移动）在晚高峰的真实表现；年付月均折算价格更低，但锁定 12 个月使用周期，建议先月付验证稳定后再考虑长周期方案。',
+  },
+  {
+    q: '流量倍率是什么意思？',
+    a: '流量倍率是节点计费换算系数：1x 表示实际上传加下载 1GB 扣除 1GB 套餐流量，2x 则扣除 2GB。选择全线 1x 倍率参考的品牌（如边缘节点、极连云、光年梯）更容易准确预估月度消耗。',
+  },
+  {
+    q: '如何查看机场的节点地区覆盖？',
+    a: '点击各品牌「查看详细介绍」进入独立档案页可查看参考地区清单（常见含香港、台湾、日本、新加坡、美国等）；最终实时在线节点与地区以注册进入用户面板后的最新列表为准。',
+  },
+  {
+    q: '如何横向比较不同机场的套餐与协议？',
+    a: '可在「套餐对比（/plans/）」按品牌筛选月付、季付、半年付、年付、一次性静态表格，也可在「品牌对比（/compare/）」自由勾选 2–4 家品牌同屏比较价格、协议、倍率与已知局限。',
+  },
+  {
+    q: '如何判断机场资料是否可靠？',
+    a: '爱(AI)机场坚持保留资料更新日期与已发现的价格/参数冲突（例如边缘节点年付 ¥89 与 ¥98 不同记录均如实注明），不对未执行的测试伪造实测数据，下单前请以结算页面实时信息为准。',
+  },
+  {
+    q: 'AI 工具使用应该重点关注什么网络条件？',
+    a: '重点关注三点：出口 IP 位于目标 AI 平台官方支持地区、固定单一地区节点避免高频跨区切换、以及晚高峰 20:00–23:00 的低丢包长连接能力。',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '机场推荐', item: `${SITE_CONFIG.domain}/recommendations/` },
+  ],
+};
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '爱(AI)机场 12 家收录品牌列表',
+  numberOfItems: airports.length,
+  itemListElement: airports.map((a) => ({
+    '@type': 'ListItem',
+    position: a.rank,
+    name: `${a.name} ${a.englishName}`,
+    url: `${SITE_CONFIG.domain}/brands/${a.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="AI 机场推荐中心（12 家核心品牌与选型指南）"
+  description="爱(AI)机场 12 家核心机场品牌推荐：边缘节点 EdgeNova 旗舰主推，其余 11 家统一按固定序号展示完整套餐、协议与注册入口，附机场推荐专项 FAQ。"
+  canonicalPath="/recommendations/"
+  jsonLd={[breadcrumbSchema, itemListSchema]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>机场推荐</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col">
+          <div class="section-eyebrow">AIRPORT RECOMMENDATIONS // 12 BRANDS</div>
+          <h1 class="section-title" style="font-size:clamp(1.85rem,3vw,2.45rem);">AI 机场推荐中心（全 12 家）</h1>
+          <p class="section-desc">{RANKING_NOTICE}</p>
+
+          <div style="display:flex; flex-direction:column; gap:14px; margin-top:26px;">
+            {
+              airports.map((a) => (
+                <article
+                  class="card"
+                  style={a.rank === 1 ? 'border-color:#DCDFF0; border-left:3px solid var(--accent-violet); background:#FAF9FF;' : ''}
+                >
+                  <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:14px;">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                      <div style="width:48px;height:48px;border-radius:12px;background:#fff;border:1px solid var(--border-hairline);padding:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <img src={a.logo} alt={`${a.name} ${a.englishName} Logo`} width="38" height="38" style="width:100%;height:100%;object-fit:contain;" />
+                      </div>
+                      <div>
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:3px;">
+                          <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">#{String(a.rank).padStart(2, '0')} · {a.id}</span>
+                          {a.rank === 1 && <span class="badge badge--info">旗舰主推</span>}
+                          <span style="font-size:0.78rem; color:var(--ink-secondary);">{a.lineType}</span>
+                        </div>
+                        <h2 style="margin:0; font-size:1.18rem;">
+                          <a href={`/brands/${a.slug}/`}>{a.name} <span style="font-weight:500; color:var(--ink-muted); font-size:0.84em;">{a.englishName}</span></a>
+                        </h2>
+                      </div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                      <a href={`/brands/${a.slug}/`} class="btn btn--outline btn--sm">查看详细介绍</a>
+                      <a href={a.registrationUrl} target="_blank" rel="noopener noreferrer" class:list={['btn', 'btn--sm', a.rank === 1 ? 'btn--primary' : 'btn--dark']}>进入注册</a>
+                    </div>
+                  </div>
+
+                  <p style="margin:12px 0; font-size:0.9rem; color:var(--ink-secondary);">{a.intro}</p>
+
+                  <div style="display:flex; flex-wrap:wrap; gap:18px; padding-top:10px; border-top:1px solid var(--border-hairline); font-size:0.83rem; color:var(--ink-secondary);">
+                    <span>月付：<strong class="tabular" style="color:var(--ink-primary);">{a.startingMonthly}</strong></span>
+                    <span>年付：<strong class="tabular" style="color:var(--ink-primary);">{a.startingAnnual}</strong></span>
+                    <span>协议：{a.protocols.join(' / ')}</span>
+                    {a.coupon && <span>参考优惠码：<strong class="mono" style="color:var(--ink-primary);">{a.coupon.code}</strong></span>}
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+
+          <FaqSection
+            title="机场推荐与选型常见问题 FAQ"
+            eyebrow="RECOMMENDATION FAQ"
+            items={recFaqs}
+          />
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

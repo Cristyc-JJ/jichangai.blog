@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="内容纠错与事实更正机制"
+  description="爱(AI)机场的资料核验、冲突处理与事实更正记录机制说明。"
+  canonicalPath="/corrections/"
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>内容纠错</span>
+      </nav>
+      <div class="section-eyebrow">CORRECTIONS POLICY</div>
+      <h1 class="section-title">内容纠错与更正机制</h1>
+      <div class="prose" style="margin-top:20px;">
+        <p>
+          本站遵循「来源可追溯、历史快照不静默覆盖」的事实治理原则：
+        </p>
+        <ul>
+          <li>当某机场套餐价格、流量额度、计费周期或客户端版本发生变化时，我们将核对官方原始页面后更新对应字段，并在 <a href="/changelog/">更新记录</a> 中留存变更日期与原因；</li>
+          <li>当不同来源对同一指标存在冲突时，先保留冲突状态并标明适用范围与日期，不猜测填补；</li>
+          <li>如需反馈事实误差，请注明涉及页面 URL、错误字段及可公开核验的官方来源链接，切勿附带任何私人账号或订阅链接。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

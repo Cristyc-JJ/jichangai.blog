@@ -1,0 +1,103 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports } from '@/data/airports';
+import { getCompatibilityMatrix, COMPATIBILITY_STATUS_META } from '@/data/compatibility';
+
+const airports = getAllAirports();
+const records = getCompatibilityMatrix();
+---
+
+<BaseLayout
+  title="AI 机场兼容性矩阵（12 家品牌 × 8 款 AI 工具）"
+  description="覆盖 12 家机场品牌与 ChatGPT、Claude、Gemini、DeepSeek、Codex、Claude Code、Cursor、Windsurf 的兼容性证据矩阵。"
+  canonicalPath="/ai/compatibility/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/ai/">AI 专区</a><span>/</span><span>AI 兼容性矩阵</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">AI COMPATIBILITY MATRIX // 12 BRANDS × 8 AI TOOLS</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.5rem);">AI 机场兼容性矩阵</h1>
+      <p class="section-desc">
+        实时从统一品牌数据库生成，覆盖 ChatGPT、Claude、Gemini、DeepSeek、Codex、Claude Code、Cursor、Windsurf。严格区分「品牌资料说明」与「尚未测试」，绝不伪造实测结果或解锁率百分比。
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin:20px 0;">
+        <button type="button" class="btn btn--dark btn--sm cm-btn" data-brand="all">全部 12 家 ({records.length})</button>
+        {airports.map((a) => (
+          <button type="button" class="btn btn--outline btn--sm cm-btn" data-brand={a.slug}>
+            #{String(a.rank).padStart(2, '0')} {a.name}
+          </button>
+        ))}
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="compat-matrix-table">
+          <thead>
+            <tr>
+              <th>机场品牌</th>
+              <th>AI 产品</th>
+              <th>状态</th>
+              <th>节点地区</th>
+              <th>客户端</th>
+              <th>时间与条件</th>
+              <th>结果与限制说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              records.map((r) => {
+                const st = COMPATIBILITY_STATUS_META[r.status];
+                return (
+                  <tr data-brand={r.brandSlug}>
+                    <td><a href={`/brands/${r.brandSlug}/`} style="font-weight:700;">#{String(r.brandRank).padStart(2, '0')} {r.brandName}</a></td>
+                    <td><a href={`/ai/tools/${r.aiSlug}/`} style="font-weight:700; color:var(--accent-violet-deep);">{r.aiPlatform}</a></td>
+                    <td>
+                      <span class={`badge badge--${st.tone}`}>
+                        <span aria-hidden="true">{st.symbol}</span> {st.label}
+                      </span>
+                    </td>
+                    <td style="font-size:0.82rem;">{r.nodeRegion}</td>
+                    <td style="font-size:0.82rem;">{r.client}</td>
+                    <td style="font-size:0.81rem;">
+                      <div>{r.testedAt}</div>
+                      <div style="color:var(--ink-muted);">{r.condition}</div>
+                    </td>
+                    <td style="font-size:0.81rem; max-width:260px;">
+                      <div>{r.result}</div>
+                      <div style="color:var(--ink-muted); margin-top:3px;">{r.limitations}</div>
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.cm-btn');
+  const rows = document.querySelectorAll<HTMLTableRowElement>('#compat-matrix-table tbody tr');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const b = btn.dataset.brand || 'all';
+      btns.forEach((x) => {
+        x.classList.toggle('btn--dark', x === btn);
+        x.classList.toggle('btn--outline', x !== btn);
+      });
+      rows.forEach((r) => {
+        r.style.display = b === 'all' || r.dataset.brand === b ? '' : 'none';
+      });
+    });
+  });
+</script>

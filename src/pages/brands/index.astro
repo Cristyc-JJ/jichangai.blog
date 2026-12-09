@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports } from '@/data/airports';
+
+const airports = getAllAirports();
+---
+
+<BaseLayout
+  title="12 家机场品牌独立档案库"
+  description="爱(AI)机场收录的 12 家核心机场品牌独立档案：边缘节点 EdgeNova、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速。"
+  canonicalPath="/brands/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>品牌档案库</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">BRAND ARCHIVE // 12 CORE BRANDS</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.6rem);">12 家机场品牌独立档案库</h1>
+      <p class="section-desc">按固定品牌排序索引全部 12 家独立档案，内含完整套餐价格表、线路协议、AI 兼容性矩阵与注册入口。</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:16px; margin-top:28px;">
+        {
+          airports.map((a) => (
+            <article class="card" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:48px;height:48px;border-radius:12px;background:#fff;border:1px solid var(--border-hairline);padding:5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <img src={a.logo} alt={`${a.name} Logo`} width="38" height="38" style="width:100%;height:100%;object-fit:contain;" />
+                </div>
+                <div>
+                  <div class="mono" style="font-size:0.74rem; color:var(--accent-violet-deep); font-weight:800;">
+                    NO.{String(a.rank).padStart(2, '0')} · {a.recommendationLevel}
+                  </div>
+                  <h2 style="margin:0; font-size:1.06rem;">
+                    <a href={`/brands/${a.slug}/`}>{a.name} {a.englishName}</a>
+                  </h2>
+                </div>
+              </div>
+              <div style="font-size:0.84rem; color:var(--ink-secondary); flex:1;">
+                <div><strong>线路：</strong>{a.lineType}</div>
+                <div><strong>月付：</strong>{a.startingMonthly}</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <a href={`/brands/${a.slug}/`} class="btn btn--dark btn--sm">查看详细介绍</a>
+                <a href={a.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">进入注册</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

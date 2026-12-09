@@ -1,0 +1,60 @@
+---
+import BaseHead from '@/components/BaseHead.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import JsonLd from '@/components/JsonLd.astro';
+import { SITE_CONFIG } from '@/config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType,
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+} = Astro.props;
+
+const baseOrgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_CONFIG.brandCn,
+  alternateName: SITE_CONFIG.brandEn,
+  url: SITE_CONFIG.domain,
+  logo: `${SITE_CONFIG.domain}/brand/logo-square.svg`,
+  description: SITE_CONFIG.description,
+};
+---
+
+<!doctype html>
+<html lang={SITE_CONFIG.language}>
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogType={ogType}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+    />
+    <JsonLd data={jsonLd ? [baseOrgSchema, ...(Array.isArray(jsonLd) ? jsonLd : [jsonLd])] : baseOrgSchema} />
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only">跳到正文</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

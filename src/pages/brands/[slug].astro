@@ -1,0 +1,344 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import FaqSection from '@/components/FaqSection.astro';
+import { getAllAirports, getAirportBySlug, type AirportEntity } from '@/data/airports';
+import { AIRPORT_EDITORIAL } from '@/data/airport-editorial';
+import { COMPATIBILITY_STATUS_META } from '@/data/compatibility';
+import { SITE_CONFIG } from '@/config/site';
+
+export function getStaticPaths() {
+  return getAllAirports().map((airport) => ({
+    params: { slug: airport.slug },
+    props: { airport },
+  }));
+}
+
+interface Props {
+  airport: AirportEntity;
+}
+
+const { airport } = Astro.props;
+const editorial = AIRPORT_EDITORIAL[airport.slug];
+const relatedBrands = editorial.relatedSlugs.map((s) => getAirportBySlug(s)).filter(Boolean) as AirportEntity[];
+
+const planSections = [
+  { label: '月付套餐', items: airport.monthlyPlans },
+  { label: '季付套餐', items: airport.quarterlyPlans },
+  { label: '半年付套餐', items: airport.halfYearPlans },
+  { label: '年付套餐', items: airport.annualPlans },
+  { label: '一次性 / 不限时套餐', items: airport.oneTimePlans },
+].filter((g) => g.items.length > 0);
+
+const brandSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `${airport.name}（${airport.englishName}）品牌档案与套餐详情`,
+  description: airport.intro,
+  url: `${SITE_CONFIG.domain}/brands/${airport.slug}/`,
+  dateModified: airport.verifiedAt,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '品牌档案', item: `${SITE_CONFIG.domain}/brands/` },
+    { '@type': 'ListItem', position: 3, name: `${airport.name} ${airport.englishName}`, item: `${SITE_CONFIG.domain}/brands/${airport.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${airport.name} ${airport.englishName} 品牌档案、套餐价格与 AI 网络指南`}
+  description={`${airport.name}（${airport.englishName}，${airport.id}）完整品牌档案：${airport.lineType}、${airport.startingMonthly}、协议支持、AI 工具兼容性矩阵与注册入口。`}
+  canonicalPath={`/brands/${airport.slug}/`}
+  jsonLd={[brandSchema, breadcrumbSchema]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/brands/">品牌档案</a><span>/</span><span>{airport.name} {airport.englishName}</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col">
+
+      <!-- Brand Hero Card -->
+      <header class="brand-hero">
+        <div class="brand-hero-top">
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div style="width:68px;height:68px;border-radius:16px;background:#fff;border:1px solid var(--border-hairline);padding:7px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <img src={airport.logo} alt={`${airport.name} ${airport.englishName} Logo`} width="54" height="54" style="width:100%;height:100%;object-fit:contain;" />
+            </div>
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
+                <span class="mono" style="font-size:0.76rem; color:var(--ink-muted);">#{String(airport.rank).padStart(2, '0')} · {airport.id}</span>
+                {airport.rank === 1 && <span class="badge badge--info">旗舰主推</span>}
+                <span class="badge badge--neutral">{airport.lineType}</span>
+              </div>
+              <h1 style="margin:0; font-size:clamp(1.75rem,3vw,2.35rem); font-weight:900;">
+                {airport.name} <span style="font-weight:600; color:var(--ink-muted); font-size:0.75em;">{airport.englishName}</span>
+              </h1>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href={airport.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary">进入注册</a>
+            <a href={`/plans/?brand=${airport.slug}`} class="btn btn--outline">查看套餐</a>
+            <a href="/compare/" class="btn btn--outline">横向对比</a>
+          </div>
+        </div>
+
+        <p style="margin:16px 0 0; font-size:0.96rem; color:var(--ink-secondary); line-height:1.75;">{airport.intro}</p>
+
+        <div class="spec-grid">
+          <div class="spec-box"><span>品牌定位</span><strong>{airport.brandPosition}</strong></div>
+          <div class="spec-box"><span>月付参考</span><strong class="tabular">{airport.startingMonthly}</strong></div>
+          <div class="spec-box"><span>年付参考</span><strong class="tabular">{airport.startingAnnual}</strong></div>
+          <div class="spec-box"><span>节点规模与倍率</span><strong>{airport.nodeCount} · {airport.trafficMultiplier}</strong></div>
+          <div class="spec-box"><span>协议支持</span><strong>{airport.protocols.join(' / ')}</strong></div>
+          <div class="spec-box"><span>参考优惠码</span><strong class="mono">{airport.coupon ? airport.coupon.code : '无参考码'}</strong></div>
+        </div>
+      </header>
+
+      <!-- Conflicts & Freshness Notice -->
+      <div class="notice-box" style="margin:24px 0 32px;">
+        <strong>资料更新与核验说明（{airport.verifiedAt}）：</strong>
+        {airport.conflicts.join(' ')} 注册入口状态：{airport.urlCheckNote}
+      </div>
+
+      <div class="prose">
+        <h2>1. 品牌介绍与定位</h2>
+        {editorial.deepOverview.map((para) => <p>{para}</p>)}
+
+        <h2>2. 线路架构与节点地区</h2>
+        <p>{editorial.lineAnalysis}</p>
+        <ul>
+          <li><strong>线路定位：</strong>{airport.lineType}</li>
+          <li><strong>节点规模：</strong>{airport.nodeCount}</li>
+          <li><strong>流量倍率：</strong>{airport.trafficMultiplier}</li>
+          <li><strong>参考节点地区：</strong>{airport.regions.join('、')}</li>
+        </ul>
+
+        <h2 id="plans">3. 套餐详细说明、价格与计费周期</h2>
+        <p>以下套餐按「月付 → 季付 → 半年付 → 年付 → 一次性」静态整理，实际价格、优惠码与活动以点击「进入注册」后的实时结算页面为准。</p>
+      </div>
+
+      {
+        planSections.map((sec) => (
+          <div style="margin:16px 0 24px;">
+            <h3 style="margin:0 0 8px; font-size:1rem; color:var(--ink-secondary);">{sec.label}</h3>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>套餐名称</th>
+                    <th>计费周期</th>
+                    <th>流量额度</th>
+                    <th>参考价格</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sec.items.map((p) => (
+                    <tr>
+                      <td style="font-weight:700;">{p.name}</td>
+                      <td>{p.cycle}</td>
+                      <td class="tabular">{p.traffic}</td>
+                      <td class="tabular" style="font-weight:800;">{p.price}</td>
+                      <td style="font-size:0.84rem; color:var(--ink-secondary);">{p.note ?? '以当前套餐页面为准'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))
+      }
+
+      {
+        airport.coupon && (
+          <div class="card" style="margin-bottom:28px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:#F5F3FF; border-color:rgba(130,117,255,0.35);">
+            <div>
+              <div style="font-size:0.78rem; color:var(--accent-violet-deep); font-weight:700;">参考优惠码</div>
+              <div class="mono" style="font-size:1.25rem; font-weight:900; color:var(--ink-primary);">{airport.coupon.code}</div>
+              <div style="font-size:0.82rem; color:var(--ink-secondary);">{airport.coupon.note}</div>
+            </div>
+            <a href={airport.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary">进入注册并核验优惠</a>
+          </div>
+        )
+      }
+
+      <div class="prose">
+        <h2>4. 协议支持、客户端兼容与设备限制</h2>
+        <ul>
+          <li><strong>支持协议：</strong>{airport.protocols.join('、')}</li>
+          <li><strong>支持平台：</strong>{airport.platforms.join(' / ')}</li>
+          <li><strong>推荐客户端：</strong>{airport.recommendedClients.join('、')}</li>
+          <li><strong>设备限制说明：</strong>{airport.deviceSupport}</li>
+        </ul>
+        <p>
+          相关配置教程：<a href="/clients/clash-verge-rev/">Clash Verge Rev 订阅导入与 TUN 教程</a> ·
+          <a href="/clients/mihomo/">Mihomo 内核规则模式</a> ·
+          <a href="/clients/shadowrocket/">Shadowrocket iOS 配置</a> ·
+          <a href="/clients/v2rayn/">v2rayN 教程</a>
+        </p>
+
+        <h2>5. AI 使用场景与 8 款 AI 工具兼容性矩阵</h2>
+        <p>{editorial.aiDeepGuide}</p>
+      </div>
+
+      <div class="table-scroll" style="margin:16px 0 28px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>AI 产品</th>
+              <th>支持状态</th>
+              <th>节点地区与条件</th>
+              <th>时间 / 结果</th>
+              <th>限制说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              airport.aiCompatibility.map((row) => {
+                const st = COMPATIBILITY_STATUS_META[row.status];
+                return (
+                  <tr>
+                    <td><a href={`/ai/tools/${row.slug}/`} style="font-weight:700; color:var(--accent-violet-deep);">{row.product}</a></td>
+                    <td>
+                      <span class={`badge badge--${st.tone}`}>
+                        <span aria-hidden="true">{st.symbol}</span> {st.label}
+                      </span>
+                    </td>
+                    <td style="font-size:0.82rem;">{row.region}</td>
+                    <td style="font-size:0.82rem;">{row.testedAt} · {row.result}</td>
+                    <td style="font-size:0.81rem; color:var(--ink-secondary);">{row.limitation}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose">
+        <h2>6. 流媒体场景、品牌特点与局限</h2>
+        <p><strong>流媒体参考说明：</strong>{airport.streamingCompatibility}</p>
+        <h3>核心特点</h3>
+        <ul>
+          {airport.features.map((f) => <li>{f}</li>)}
+        </ul>
+        <h3>当前局限与待核实项</h3>
+        <ul>
+          {airport.limitations.map((l) => <li>{l}</li>)}
+        </ul>
+
+        <h2>7. 套餐选择方法与购买前注意事项</h2>
+        <ul>
+          {editorial.planSelectionGuide.map((g) => <li>{g}</li>)}
+        </ul>
+        <h3>下单前四步核对清单</h3>
+        <ol>
+          {editorial.prePurchaseChecklist.map((c) => <li>{c}</li>)}
+        </ol>
+
+      </div>
+
+      <FaqSection title={`${airport.name} 常见问题 FAQ`} eyebrow="BRAND FAQ" items={airport.faq} />
+
+      <!-- Registration CTA Box -->
+      <div class="cta-banner">
+        <div>
+          <div class="mono" style="font-size:0.76rem; color:var(--accent-cyan);">OFFICIAL ENTRY // {airport.id}</div>
+          <h2 style="margin:4px 0 6px; font-size:1.3rem; color:#fff;">前往 {airport.name}（{airport.englishName}）注册面板</h2>
+          <p style="margin:0; font-size:0.86rem; color:#B8C0D9;">实时核对当前套餐价格、优惠码与服务条款。</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href={airport.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary">进入注册</a>
+          <a href="/rankings/" class="btn btn--ghost-light">返回 12 家排行榜</a>
+        </div>
+      </div>
+
+      <!-- Internal Links: Related Brands + Tech Guides -->
+      <section style="margin-top:34px; padding-top:24px; border-top:1px solid var(--border-hairline);">
+        <h2 style="font-size:1.15rem; margin-bottom:12px;">关联品牌与技术内链</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:16px;">
+          {relatedBrands.map((rb) => (
+            <a href={`/brands/${rb.slug}/`} class="card" style="padding:14px; display:flex; align-items:center; gap:10px;">
+              <img src={rb.logo} alt={`${rb.name} Logo`} width="36" height="36" style="width:36px;height:36px;object-fit:contain;border-radius:8px;border:1px solid var(--border-hairline);padding:3px;" />
+              <div>
+                <strong style="display:block; font-size:0.92rem;">#{String(rb.rank).padStart(2, '0')} {rb.name}</strong>
+                <span style="font-size:0.76rem; color:var(--ink-muted);">{rb.lineType}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <a href="/rankings/" class="btn btn--outline btn--sm">12 家机场排行榜</a>
+          <a href="/plans/" class="btn btn--outline btn--sm">统一套餐价格中心</a>
+          <a href="/compare/" class="btn btn--outline btn--sm">品牌横向对比</a>
+          <a href="/ai/network/" class="btn btn--outline btn--sm">AI 网络指南</a>
+          <a href="/articles/iplc-iepl-bgp-explained/" class="btn btn--outline btn--sm">IPLC / IEPL / BGP 线路解析</a>
+          <a href="/articles/claude-code-network-guide/" class="btn btn--outline btn--sm">Claude Code 网络指南</a>
+        </div>
+      </section>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    box-shadow: var(--shadow-xs);
+  }
+  .brand-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .spec-box {
+    background: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .spec-box span { font-size: 0.74rem; color: var(--ink-muted); }
+  .spec-box strong { font-size: 0.88rem; color: var(--ink-primary); }
+
+  .cta-banner {
+    background: var(--bg-dark);
+    color: #fff;
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 720px) {
+    .spec-grid { grid-template-columns: 1fr; }
+  }
+</style>

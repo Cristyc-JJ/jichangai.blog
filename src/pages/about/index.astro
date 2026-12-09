@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@/config/site';
+---
+
+<BaseLayout
+  title="关于我们 - 爱(AI)机场"
+  description="了解爱(AI)机场（jichangai.blog）的品牌定位、12 家核心品牌档案体系与内容原则。"
+  canonicalPath="/about/"
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>关于我们</span>
+      </nav>
+      <div class="section-eyebrow">ABOUT // {SITE_CONFIG.brandEn}</div>
+      <h1 class="section-title">关于 {SITE_CONFIG.brandCn}</h1>
+      <div class="prose" style="margin-top:20px;">
+        <p>
+          <strong>{SITE_CONFIG.brandCn}（{SITE_CONFIG.hostname}）</strong>是一个面向中文用户的独立信息与技术博客，定位为「AI 机场推荐、梯子推荐排行、AI 工具导航与 AI 网络连接知识平台」。品牌口号：<strong>{SITE_CONFIG.tagline}</strong>
+        </p>
+        <h2>网站定位澄清</h2>
+        <ul>
+          <li>本网站关注 AI 工具的网络使用需求与机场服务选择，<strong>并非民航机场或航空运输网站</strong>；</li>
+          <li>本网站<strong>不是</strong> ChatGPT、OpenAI、Anthropic（Claude）、Google（Gemini）、xAI（Grok）等 AI 平台的官方网站；</li>
+          <li>本站 AI 工具目录为纯信息百科，不出售 AI 账号或提供代充服务。</li>
+        </ul>
+        <h2>内容与数据原则</h2>
+        <ol>
+          <li><strong>真实证据分级</strong>：AI 兼容性矩阵严格区分「已观察可用」「品牌资料说明」「尚未测试」，不伪造未执行的测试数据；</li>
+          <li><strong>静态透明价格</strong>：套餐价格统一静态展示并保留资料冲突记录与更新日期，以当前结算页面为准；</li>
+          <li><strong>固定品牌排序</strong>：全站按固定排序清晰展示 12 家核心品牌，不采用动态个性化推荐或算法改价。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

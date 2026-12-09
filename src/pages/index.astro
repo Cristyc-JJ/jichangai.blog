@@ -1,0 +1,976 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import OpenBookHero from '@/components/OpenBookHero.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import FaqSection from '@/components/FaqSection.astro';
+import { SITE_CONFIG } from '@/config/site';
+import { RANKING_NOTICE } from '@/config/rankings';
+import { getAllAirports } from '@/data/airports';
+import { AI_TOOLS, AI_CATEGORY_META } from '@/data/ai-tools';
+import { getCompatibilityMatrix, COMPATIBILITY_STATUS_META } from '@/data/compatibility';
+import { CLIENTS } from '@/data/clients';
+import { getCollection } from 'astro:content';
+
+const allAirports = getAllAirports();
+const edgenova = allAirports[0];
+
+const compatPreview = getCompatibilityMatrix()
+  .filter((r) => r.brandRank <= 3 && ['ChatGPT', 'Claude', 'Claude Code', 'Codex'].includes(r.aiPlatform))
+  .slice(0, 6);
+
+const allArticles = (await getCollection('articles', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+const [leadArticle, ...otherArticles] = allArticles;
+const curatedArticles = otherArticles.slice(0, 4);
+
+const homeFaqs = [
+  {
+    q: '爱(AI)机场是什么？',
+    a: '爱(AI)机场（jichangai.blog）是一个专注 AI 工具网络连接需求与机场服务选择的中文内容平台，提供 12 家机场品牌静态档案、统一套餐对比、36 款 AI 工具官方图鉴、网络技术百科与客户端排障指南。本站并非民航机场，也不是任何第三方 AI 平台的官方网站。',
+  },
+  {
+    q: 'AI 机场推荐主要关注哪些方面？',
+    a: '核心关注四个维度：1）晚高峰（20:00–23:00）长连接稳定性与丢包率；2）出口地区是否覆盖 ChatGPT、Claude、Gemini 等官方支持区域；3）协议是否兼容 Clash Verge Rev（Mihomo）、sing-box 与 Shadowrocket；4）静态套餐价格、流量倍率与周期规则是否透明。',
+  },
+  {
+    q: 'ChatGPT 使用需要什么网络环境？',
+    a: '需要使用位于 OpenAI 官方支持国家/地区的稳定海外出口（如日本、新加坡、台湾、美国等），完整代理 OpenAI 鉴权与静态资源域名，并在客户端固定单一节点，避免短时间内高频跨国切换 IP 触发 403 或验证循环。',
+  },
+  {
+    q: 'Claude 和 Gemini 有什么网络要求？',
+    a: 'Claude 对出口地区白名单与 IP 一致性最为敏感，强烈建议在客户端单独设立手动固定节点组；Gemini 同时校验出口 IP 地理定位与 Google 账号归属地，命令行工具（Claude Code / Gemini CLI）则需配合系统级 TUN 模式接管终端流量。',
+  },
+  {
+    q: '如何了解不同机场的线路区别？',
+    a: '本站每家品牌档案均标注了 IPLC、IEPL、BGP 中转等线路定位，并在网络技术百科中提供了《IPLC、IEPL、BGP 线路区别解析》等专题文章，帮助区分跨境专线、三网优化中转与普通直连的原理差异与边界。',
+  },
+  {
+    q: '如何比较不同机场的套餐与价格？',
+    a: '前往本站「套餐对比（/plans/）」可按月付、季付、半年付、年付、一次性静态查看全部 12 家品牌的参考价格与优惠码；前往「品牌对比（/compare/）」可任选 2–4 家进行价格、流量、协议、线路与局限的横向字段对照。',
+  },
+  {
+    q: '如何查看 12 家机场品牌的完整独立档案？',
+    a: '点击首页排行榜、顶部导航「品牌档案」或文章页右侧「机场 × AI 导航」侧边栏中的任意品牌名称，即可进入对应独立档案页，查看完整套餐、协议、AI 兼容性矩阵、资料冲突记录与注册入口。',
+  },
+  {
+    q: '网站的机场资料多久更新一次？',
+    a: '每家品牌档案、套餐价格表与技术文章均在页面显著位置标明了具体核验更新日期（当前批次为 2026-12-09），并在「更新记录（/changelog/）」保留变更日志。实时价格与优惠活动请始终以进入注册后的当前结算页面为准。',
+  },
+];
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_CONFIG.brandCn,
+  alternateName: SITE_CONFIG.brandEn,
+  url: SITE_CONFIG.domain,
+  description: SITE_CONFIG.description,
+  inLanguage: SITE_CONFIG.language,
+};
+---
+
+<BaseLayout
+  title="AI机场推荐与梯子排行榜 - 爱(AI)机场"
+  description={SITE_CONFIG.description}
+  canonicalPath="/"
+  jsonLd={homeSchema}
+>
+  <!-- 01｜整体统一画布 Hero（双层信息系统：品牌叙事 + 机场×AI官方Logo融合图谱） -->
+  <OpenBookHero />
+
+  <!-- 主内容区 + 右侧单边综合侧边栏（72% / 28%） -->
+  <div class="home-body-shell">
+    <div class="container">
+      <div class="with-right-sidebar">
+        <div class="main-col">
+  <!-- 02｜唯一旗舰主推：边缘节点 EdgeNova（克制、清晰的编辑精选面板） -->
+  <section class="ed-section ed-section--first" aria-labelledby="sec-flagship">
+    <div>
+      <div class="ed-head">
+        <div>
+          <span class="ed-kicker mono">01 // FLAGSHIP RECOMMENDATION</span>
+          <h2 id="sec-flagship" class="ed-title">旗舰主推品牌</h2>
+        </div>
+        <a href="/compare/" class="ed-link">横向对比 12 家品牌 →</a>
+      </div>
+
+      <article class="flagship-sheet">
+        <div class="fs-top">
+          <div class="fs-brand">
+            <div class="logo-tile logo-tile--lg">
+              <img src={edgenova.logo} alt={`${edgenova.name} ${edgenova.englishName} Logo`} width="52" height="52" />
+            </div>
+            <div>
+              <div class="fs-meta-line">
+                <span class="flagship-tag">旗舰主推</span>
+                <span class="mono fs-id">{edgenova.id}</span>
+                <span class="fs-line-text">{edgenova.lineType}</span>
+              </div>
+              <h3 class="fs-name">
+                <a href={`/brands/${edgenova.slug}/`}>{edgenova.name} <span>{edgenova.englishName}</span></a>
+              </h3>
+            </div>
+          </div>
+
+          <div class="fs-actions">
+            <a href={edgenova.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary">进入注册</a>
+            <a href={`/brands/${edgenova.slug}/`} class="btn btn--outline">查看详细介绍</a>
+            <a href={`/plans/?brand=${edgenova.slug}`} class="btn btn--outline">查看套餐</a>
+          </div>
+        </div>
+
+        <p class="fs-intro">{edgenova.intro}</p>
+
+        <div class="fs-specs">
+          <div class="fs-spec-item">
+            <span>月付标准档</span>
+            <strong class="tabular">{edgenova.startingMonthly}</strong>
+          </div>
+          <div class="fs-spec-item">
+            <span>限时年付参考</span>
+            <strong class="tabular">¥89/年（另存 ¥98 记录）</strong>
+          </div>
+          <div class="fs-spec-item">
+            <span>不限时流量包</span>
+            <strong class="tabular">{edgenova.startingOneTime}</strong>
+          </div>
+          <div class="fs-spec-item">
+            <span>节点与倍率</span>
+            <strong>{edgenova.nodeCount} · {edgenova.trafficMultiplier}</strong>
+          </div>
+          <div class="fs-spec-item">
+            <span>协议与优惠码</span>
+            <strong>{edgenova.protocols.join(' / ')} · <span class="mono">{edgenova.coupon?.code}</span></strong>
+          </div>
+        </div>
+
+        <div class="fs-foot">
+          <p class="fs-ai-note"><strong>AI 使用场景：</strong>{edgenova.aiScenarioSummary}</p>
+          <span class="fs-devices">{edgenova.platforms.join(' · ')}</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03｜重做后的 12 家机场排行榜（清晰、克制、主次分明，02-12 统一普通展示） -->
+  <section id="rankings-section" class="ed-section ed-section--hairline" aria-labelledby="sec-rankings">
+    <div>
+      <div class="ed-head">
+        <div>
+          <span class="ed-kicker mono">02 // AIRPORT RANKINGS · 12 BRANDS</span>
+          <h2 id="sec-rankings" class="ed-title">AI 机场排行榜</h2>
+          <p class="ed-sub">{RANKING_NOTICE}</p>
+        </div>
+
+        <div class="quiet-filters" role="group" aria-label="按线路或协议筛选">
+          <button type="button" class="q-tab is-active" data-rk="all">全部 12 家</button>
+          <button type="button" class="q-tab" data-rk="IPLC">IPLC</button>
+          <button type="button" class="q-tab" data-rk="IEPL">IEPL</button>
+          <button type="button" class="q-tab" data-rk="BGP">BGP</button>
+          <button type="button" class="q-tab" data-rk="VLESS">VLESS</button>
+        </div>
+      </div>
+
+      <div class="ranking-sheet" id="editorial-ranking-list">
+        <div class="rk-header mono" aria-hidden="true">
+          <span>序</span>
+          <span>品牌</span>
+          <span>线路架构</span>
+          <span>月付参考 / 优惠码</span>
+          <span>协议与节点</span>
+          <span style="text-align:right;">操作</span>
+        </div>
+
+        {
+          allAirports.map((a) => (
+            <div
+              class:list={['rk-row', { 'rk-row--flagship': a.rank === 1 }]}
+              data-line={a.lineType}
+              data-proto={a.protocols.join(',')}
+            >
+              <div class="rk-col-rank mono">{String(a.rank).padStart(2, '0')}</div>
+
+              <div class="rk-col-brand">
+                <div class="logo-tile">
+                  <img src={a.logo} alt={`${a.name} ${a.englishName} Logo`} width="34" height="34" loading="lazy" />
+                </div>
+                <div class="rk-brand-text">
+                  <div class="rk-brand-title">
+                    <a href={`/brands/${a.slug}/`}>{a.name}</a>
+                    {a.rank === 1 && <span class="flagship-tag flagship-tag--xs">旗舰主推</span>}
+                  </div>
+                  <span class="rk-brand-en">{a.englishName} · {a.id}</span>
+                </div>
+              </div>
+
+              <div class="rk-col-line">{a.lineType}</div>
+
+              <div class="rk-col-price">
+                <strong class="tabular">{a.startingMonthly}</strong>
+                {a.coupon && <span class="mono rk-coupon">优惠码 {a.coupon.code}</span>}
+              </div>
+
+              <div class="rk-col-proto">
+                <span>{a.protocols.join(' / ')}</span>
+                <small>{a.nodeCount}</small>
+              </div>
+
+              <div class="rk-col-actions">
+                <a href={`/brands/${a.slug}/`} class="rk-link">查看品牌</a>
+                <a
+                  href={a.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class:list={['btn', 'btn--sm', a.rank === 1 ? 'btn--primary' : 'btn--outline']}
+                >
+                  进入注册
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="sheet-footer-bar">
+        <span>所有套餐按月付、季付、半年付、年付、一次性静态归档</span>
+        <div class="sf-links">
+          <a href="/plans/">统一套餐价格中心 →</a>
+          <a href="/compare/">品牌横向对比 →</a>
+          <a href="/rankings/">完整榜单页 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04｜完整 AI 工具官方 Logo 图鉴区（36 款产品，32 枚官方矢量 Logo） -->
+  <section id="ai-atlas-section" class="ed-section ed-section--hairline" aria-labelledby="sec-ai-atlas">
+    <div>
+      <div class="ed-head">
+        <div>
+          <span class="ed-kicker mono">03 // AI TOOL ATLAS · {AI_TOOLS.length} TOOLS</span>
+          <h2 id="sec-ai-atlas" class="ed-title">AI 工具图鉴</h2>
+          <p class="ed-sub">
+            纯信息导航与知识百科：收录对话模型、AI 编程开发、图像视频与音频效率 4 大类共 {AI_TOOLS.length} 款独立产品档案（不提供账号出售或代充）。
+          </p>
+        </div>
+        <a href="/ai/tools/" class="ed-link">浏览全部 {AI_TOOLS.length} 款工具 →</a>
+      </div>
+
+      <div class="quiet-filters" role="tablist" aria-label="AI 工具分类筛选" style="margin-bottom:20px;">
+        <button type="button" class="q-tab is-active" data-ai-tab="all" role="tab" aria-selected="true">全部 ({AI_TOOLS.length})</button>
+        {
+          Object.values(AI_CATEGORY_META).map((cat) => {
+            const count = AI_TOOLS.filter((t) => t.category === cat.id).length;
+            return (
+              <button type="button" class="q-tab" data-ai-tab={cat.id} role="tab" aria-selected="false">
+                {cat.shortLabel} ({count})
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <div class="ai-atlas-sheet" id="home-ai-matrix">
+        {
+          AI_TOOLS.map((tool) => (
+            <a href={`/ai/tools/${tool.slug}/`} class="ai-cell" data-ai-cat={tool.category}>
+              <div class="ai-icon-frame">
+                <img src={tool.logo} alt={`${tool.name} Logo`} width="28" height="28" loading="lazy" />
+              </div>
+              <div class="ai-cell-body">
+                <div class="ai-cell-head">
+                  <h3>{tool.name}</h3>
+                  <span>{tool.developer}</span>
+                </div>
+                <p>{tool.primaryUse}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 05｜AI 网络架构与兼容性实证（统一浅色科技媒体风，无硬切黑块） -->
+  <section class="ed-section ed-section--hairline" aria-labelledby="sec-network">
+    <div>
+      <div class="ed-head">
+        <div>
+          <span class="ed-kicker mono">04 // AI NETWORK &amp; COMPATIBILITY</span>
+          <h2 id="sec-network" class="ed-title">AI 网络连接指南与兼容性矩阵</h2>
+          <p class="ed-sub">
+            清晰区分平台服务状态、账号权限、地区政策与网络线路；兼容性矩阵严格标注「品牌资料说明」或「尚未测试」，绝不伪造实测数据。
+          </p>
+        </div>
+        <div class="sf-links">
+          <a href="/ai/network/">AI 网络指南 →</a>
+          <a href="/ai/compatibility/">完整 12×8 矩阵 →</a>
+        </div>
+      </div>
+
+      <div class="network-editorial-grid">
+        <!-- Light Editorial Schematic -->
+        <div class="net-card">
+          <div class="net-card-head mono">NETWORK PATH · 原理示意（非实测拓扑）</div>
+          <svg viewBox="0 0 640 164" role="img" aria-label="AI 工具网络连接路径原理示意图" style="width:100%; height:auto;">
+            <defs>
+              <marker id="ed-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#5648E5" />
+              </marker>
+            </defs>
+            <rect width="640" height="164" rx="10" fill="#FAFBFD" stroke="#E6E9F2" />
+            <rect x="18" y="34" width="132" height="68" rx="8" fill="#FFFFFF" stroke="#D3D8E6" />
+            <text x="84" y="63" text-anchor="middle" fill="#141826" font-size="12.5" font-weight="700">AI 客户端 / CLI</text>
+            <text x="84" y="83" text-anchor="middle" fill="#757D94" font-size="10">Browser / IDE / Terminal</text>
+            <line x1="150" y1="68" x2="184" y2="68" stroke="#5648E5" stroke-width="1.5" marker-end="url(#ed-arr)" />
+
+            <rect x="188" y="34" width="130" height="68" rx="8" fill="#FFFFFF" stroke="#D3D8E6" />
+            <text x="253" y="63" text-anchor="middle" fill="#141826" font-size="12.5" font-weight="700">本地代理内核</text>
+            <text x="253" y="83" text-anchor="middle" fill="#757D94" font-size="10">Mihomo / TUN / DNS</text>
+            <line x1="318" y1="68" x2="352" y2="68" stroke="#9AA3BC" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ed-arr)" />
+
+            <rect x="356" y="34" width="126" height="68" rx="8" fill="#FFFFFF" stroke="#D3D8E6" />
+            <text x="419" y="63" text-anchor="middle" fill="#141826" font-size="12.5" font-weight="700">跨境专线与出口</text>
+            <text x="419" y="83" text-anchor="middle" fill="#757D94" font-size="10">IPLC / IEPL / BGP</text>
+            <line x1="482" y1="68" x2="510" y2="68" stroke="#5648E5" stroke-width="1.5" marker-end="url(#ed-arr)" />
+
+            <rect x="514" y="34" width="108" height="68" rx="8" fill="#F4F3FF" stroke="#5648E5" />
+            <text x="568" y="63" text-anchor="middle" fill="#4336C9" font-size="12.5" font-weight="700">AI 服务端</text>
+            <text x="568" y="83" text-anchor="middle" fill="#5648E5" font-size="10">SSE / WS / API</text>
+
+            <text x="18" y="136" fill="#757D94" font-size="10.5">实线：本地可控链路（客户端与分流规则）｜虚线：受宽带与晚高峰负载影响的跨境传输段</text>
+          </svg>
+
+          <div class="net-links-row">
+            <a href="/ai/network/#sse-ws">SSE 流式输出中断排查 →</a>
+            <a href="/articles/claude-code-network-guide/">Claude Code TUN 配置 →</a>
+            <a href="/ai/network/#region-policy">地区与风控边界 →</a>
+          </div>
+        </div>
+
+        <!-- Compact Compatibility Preview -->
+        <div class="table-scroll">
+          <table class="data-table" style="min-width:480px;">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>AI 产品</th>
+                <th>证据状态</th>
+                <th>限制说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                compatPreview.map((rec) => {
+                  const st = COMPATIBILITY_STATUS_META[rec.status];
+                  return (
+                    <tr>
+                      <td><a href={`/brands/${rec.brandSlug}/`} style="font-weight:600;">{rec.brandName}</a></td>
+                      <td><a href={`/ai/tools/${rec.aiSlug}/`} style="font-weight:600; color:var(--accent-violet);">{rec.aiPlatform}</a></td>
+                      <td>
+                        <span class={`badge badge--${st.tone}`}>
+                          <span aria-hidden="true">{st.symbol}</span> {st.label}
+                        </span>
+                      </td>
+                      <td style="font-size:0.8rem; color:var(--ink-muted);">{rec.limitations}</td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06｜精选深度指南与客户端（精简展示 5 篇代表文章 + 客户端速览条，避免长列表堆积） -->
+  <section class="ed-section ed-section--hairline" aria-labelledby="sec-editorial">
+    <div>
+      <div class="ed-head">
+        <div>
+          <span class="ed-kicker mono">05 // EDITORIAL &amp; HANDBOOK</span>
+          <h2 id="sec-editorial" class="ed-title">精选深度指南与客户端教程</h2>
+          <p class="ed-sub">首页仅展示 5 篇核心代表指南，完整 {allArticles.length} 篇技术百科、教程与排障文章请进入文章知识库浏览。</p>
+        </div>
+        <div class="sf-links">
+          <a href="/articles/">全部 {allArticles.length} 篇文章 →</a>
+          <a href="/clients/">客户端教程 →</a>
+          <a href="/troubleshooting/">故障排查 →</a>
+        </div>
+      </div>
+
+      {leadArticle && (
+        <article class="lead-article-box">
+          <div class="la-meta mono">
+            <span>{leadArticle.data.categoryLabel}</span>
+            <span>·</span>
+            <span>{leadArticle.data.updatedAt}</span>
+            <span>·</span>
+            <span>{leadArticle.data.readingMinutes} 分钟阅读</span>
+          </div>
+          <h3><a href={`/articles/${leadArticle.slug}/`}>{leadArticle.data.title}</a></h3>
+          <p>{leadArticle.data.description}</p>
+          <a href={`/articles/${leadArticle.slug}/`} class="ed-link">阅读完整指南 →</a>
+        </article>
+      )}
+
+      <div class="curated-article-grid">
+        {curatedArticles.map((post) => (
+          <article class="curated-card">
+            <div class="ca-meta mono">
+              <span>{post.data.categoryLabel}</span>
+              <span>{post.data.updatedAt}</span>
+            </div>
+            <h4><a href={`/articles/${post.slug}/`}>{post.data.title}</a></h4>
+            <p>{post.data.description}</p>
+            <a href={`/articles/${post.slug}/`} class="ed-link">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="client-strip">
+        <div class="cs-head">
+          <span class="mono">CLIENT GUIDES</span>
+          <strong>主流客户端快速入口</strong>
+        </div>
+        <div class="cs-links">
+          {CLIENTS.map((c) => (
+            <a href={c.guideHref} class="cs-pill">
+              <strong>{c.name}</strong>
+              <span>{c.kernel}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07｜首页专属 FAQ（8 个核心问题 + FAQPage JSON-LD） -->
+  <section class="ed-section ed-section--hairline" aria-label="首页常见问题">
+    <div>
+      <FaqSection
+        title="关于爱(AI)机场与 AI 网络选择的常见问题"
+        eyebrow="06 // HOMEPAGE FAQ"
+        items={homeFaqs}
+      />
+    </div>
+  </section>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Ranking filter (static filtering only, never changes fixed brand order)
+  const rkBtns = document.querySelectorAll<HTMLButtonElement>('[data-rk]');
+  const rkRows = document.querySelectorAll<HTMLElement>('#editorial-ranking-list .rk-row');
+  rkBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.rk || 'all';
+      rkBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      rkRows.forEach((row) => {
+        if (f === 'all') {
+          row.style.display = '';
+          return;
+        }
+        const ok = (row.dataset.line || '').includes(f) || (row.dataset.proto || '').includes(f);
+        row.style.display = ok ? '' : 'none';
+      });
+    });
+  });
+
+  // AI Tool Atlas category filter
+  const aiBtns = document.querySelectorAll<HTMLButtonElement>('[data-ai-tab]');
+  const aiCells = document.querySelectorAll<HTMLElement>('#home-ai-matrix .ai-cell');
+  aiBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.aiTab || 'all';
+      aiBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      aiCells.forEach((cell) => {
+        cell.style.display = cat === 'all' || cell.dataset.aiCat === cat ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  /* Unified Editorial Section Rhythm (whitespace + 1px hairlines, ZERO hard color blocks) */
+  .home-body-shell {
+    padding: 48px 0 64px;
+  }
+  .ed-section {
+    padding: 48px 0;
+  }
+  .ed-section--first {
+    padding-top: 0;
+  }
+  .ed-section--hairline {
+    border-top: 1px solid var(--border-hairline);
+  }
+  .ed-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .ed-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .ed-title {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+  }
+  .ed-sub {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    max-width: 66ch;
+  }
+  .ed-link {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent-violet);
+    white-space: nowrap;
+  }
+  .ed-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Quiet Text Filter Tabs */
+  .quiet-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .q-tab {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .q-tab:hover {
+    color: var(--ink-primary);
+    background: rgba(20, 24, 38, 0.04);
+  }
+  .q-tab.is-active {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--border-hairline);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Clean Logo Tiles */
+  .logo-tile {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-tile--lg {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    padding: 6px;
+  }
+  .logo-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* 02｜Only EdgeNova Flagship Sheet (restrained white editorial sheet, NO dark slab) */
+  .flagship-sheet {
+    background: var(--bg-surface);
+    border: 1px solid #DCDFF0;
+    border-left: 3px solid var(--accent-violet);
+    border-radius: 16px;
+    padding: 28px 30px;
+    box-shadow: var(--shadow-sm);
+  }
+  .fs-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .fs-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .fs-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .flagship-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--accent-violet-soft);
+    color: var(--accent-violet-deep);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .flagship-tag--xs {
+    font-size: 0.68rem;
+    padding: 1px 7px;
+  }
+  .fs-id { font-size: 0.74rem; color: var(--ink-muted); }
+  .fs-line-text { font-size: 0.78rem; font-weight: 600; color: var(--ink-secondary); }
+  .fs-name { margin: 0; font-size: 1.48rem; font-weight: 800; letter-spacing: -0.02em; }
+  .fs-name span { font-size: 0.76em; font-weight: 500; color: var(--ink-muted); margin-left: 4px; }
+  .fs-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fs-intro { margin: 16px 0 20px; font-size: 0.94rem; line-height: 1.72; color: var(--ink-secondary); max-width: 78ch; }
+
+  .fs-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 14px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .fs-spec-item { display: flex; flex-direction: column; gap: 3px; }
+  .fs-spec-item span { font-size: 0.74rem; color: var(--ink-muted); }
+  .fs-spec-item strong { font-size: 0.88rem; color: var(--ink-primary); }
+
+  .fs-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 14px;
+    flex-wrap: wrap;
+  }
+  .fs-ai-note { margin: 0; font-size: 0.85rem; color: var(--ink-secondary); max-width: 68ch; }
+  .fs-devices { font-size: 0.78rem; color: var(--ink-muted); }
+
+  /* 03｜Clean Editorial Ranking Ledger (12 brands, restrained) */
+  .ranking-sheet {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+  }
+  .rk-header,
+  .rk-row {
+    display: grid;
+    grid-template-columns: 36px 1.35fr 1.05fr 1.05fr 0.95fr 154px;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+  }
+  .rk-header {
+    background: #FAFBFD;
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding-block: 11px;
+  }
+  .rk-row {
+    border-bottom: 1px solid #EEF0F6;
+    transition: background-color 0.14s ease;
+  }
+  .rk-row:last-child { border-bottom: none; }
+  .rk-row:hover { background: #FAFBFD; }
+  .rk-row--flagship {
+    background: #FAF9FF;
+  }
+  .rk-row--flagship:hover {
+    background: #F4F2FF;
+  }
+  .rk-col-rank {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .rk-row--flagship .rk-col-rank {
+    color: var(--accent-violet);
+  }
+  .rk-col-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .rk-brand-text { min-width: 0; }
+  .rk-brand-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-weight: 700;
+    font-size: 0.94rem;
+  }
+  .rk-brand-title a { white-space: nowrap; }
+  .rk-brand-title a:hover { color: var(--accent-violet); }
+  .rk-brand-en { font-size: 0.75rem; color: var(--ink-muted); display: block; }
+  .rk-col-line { font-size: 0.86rem; color: var(--ink-secondary); font-weight: 500; }
+  .rk-col-price { display: flex; flex-direction: column; gap: 2px; font-size: 0.88rem; }
+  .rk-coupon { font-size: 0.73rem; color: var(--ink-muted); }
+  .rk-col-proto { display: flex; flex-direction: column; gap: 2px; font-size: 0.83rem; color: var(--ink-secondary); }
+  .rk-col-proto small { font-size: 0.73rem; color: var(--ink-muted); }
+  .rk-col-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .rk-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .rk-link:hover { color: var(--accent-violet); }
+
+  .sheet-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+  }
+  .sf-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .sf-links a { font-size: 0.84rem; font-weight: 600; color: var(--accent-violet); }
+  .sf-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* 04｜Complete Official AI Tool Atlas Sheet */
+  .ai-atlas-sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+  }
+  .ai-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    border-right: 1px solid #EEF0F6;
+    border-bottom: 1px solid #EEF0F6;
+    transition: background-color 0.14s ease;
+  }
+  .ai-cell:hover {
+    background: #FAFBFD;
+  }
+  .ai-icon-frame {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #F7F8FB;
+    border: 1px solid #ECEFF6;
+    padding: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ai-icon-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .ai-cell-body { min-width: 0; flex: 1; }
+  .ai-cell-head { display: flex; align-items: baseline; gap: 6px; }
+  .ai-cell-head h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ai-cell-head span {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ai-cell-body p {
+    margin: 2px 0 0;
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 05｜Network & Compatibility */
+  .network-editorial-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .net-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-xs);
+  }
+  .net-card-head {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+  }
+  .net-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
+  }
+  .net-links-row a {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent-violet);
+  }
+
+  /* 06｜Curated Editorial Grid + Client Strip */
+  .lead-article-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+  }
+  .la-meta { display: flex; gap: 8px; font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 8px; }
+  .lead-article-box h3 { margin: 0 0 8px; font-size: 1.24rem; font-weight: 800; line-height: 1.35; }
+  .lead-article-box p { margin: 0 0 12px; font-size: 0.9rem; color: var(--ink-secondary); }
+
+  .curated-article-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .curated-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .curated-card:hover { border-color: var(--border-strong); }
+  .ca-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--ink-muted); }
+  .curated-card h4 { margin: 0; font-size: 0.98rem; font-weight: 700; line-height: 1.42; }
+  .curated-card p {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--ink-secondary);
+    line-height: 1.58;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .client-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cs-head { display: flex; align-items: baseline; gap: 10px; }
+  .cs-head span { font-size: 0.7rem; font-weight: 700; color: var(--ink-muted); }
+  .cs-head strong { font-size: 0.9rem; }
+  .cs-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .cs-pill {
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cs-pill:hover { border-color: var(--accent-violet); }
+  .cs-pill strong { font-size: 0.82rem; color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-pill span { font-size: 0.7rem; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  @media (max-width: 1080px) {
+    .fs-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ai-atlas-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rk-header { display: none; }
+    .rk-row {
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px 14px;
+    }
+    .rk-col-line,
+    .rk-col-proto { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .ed-section { padding: 36px 0; }
+    .flagship-sheet { padding: 20px; }
+    .fs-specs,
+    .ai-atlas-sheet,
+    .curated-article-grid,
+    .cs-links { grid-template-columns: 1fr; }
+    .rk-row {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .rk-col-actions { justify-content: flex-start; }
+  }
+</style>

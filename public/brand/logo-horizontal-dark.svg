@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" fill="none">
+  <rect x="2" y="4" width="48" height="48" rx="13" fill="#232842"/>
+  <rect x="2.75" y="4.75" width="46.5" height="46.5" rx="12.25" stroke="#8275FF" stroke-opacity="0.4" stroke-width="1.5"/>
+  <path d="M12 19C18 15 34 15 40 19" stroke="#35C9C1" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M11 25.5H41" stroke="#8275FF" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M14.5 41L22 21.5L29.5 41" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.5 34.5H26.5" stroke="#35C9C1" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M35.5 22.5V41" stroke="#8275FF" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="35.5" cy="17.5" r="2.1" fill="#35C9C1"/>
+  <text x="62" y="29" fill="#F5F6FA" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="21" font-weight="800" letter-spacing="0.5">爱(AI)机场</text>
+  <text x="63" y="45" fill="#9AA3BC" font-family="'Inter', 'SF Mono', system-ui, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2.2">AI JICHANG · ATLAS LAB</text>
+</svg>

@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { AI_TOOLS, AI_CATEGORY_META, getAiToolsByCategory } from '@/data/ai-tools';
+import { CLIENTS } from '@/data/clients';
+---
+
+<BaseLayout
+  title="AI 专区：AI 工具库、Logo 矩阵与 AI 网络指南"
+  description="爱(AI)机场独立 AI 专区：涵盖 36 款 AI 工具产品图鉴（对话模型、编程开发、图像视频、音频效率）、AI 网络连接知识与兼容性矩阵。"
+  canonicalPath="/ai/"
+>
+  <section class="section section--dark">
+    <div class="container">
+      <nav class="breadcrumbs" style="color:var(--ink-inverse-muted);" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>AI 专区</span>
+      </nav>
+      <div class="section-eyebrow">AI TOOL ATLAS // DEDICATED HUB</div>
+      <h1 class="section-title" style="font-size:clamp(2rem,3.4vw,2.9rem); color:#fff;">AI 工具图鉴与网络连接专区</h1>
+      <p class="section-desc">
+        纯信息导航与技术百科：系统收录 {AI_TOOLS.length} 款主流 AI 工具实体，拆解每类工具的协议特征、长连接需求、地区可用性边界与客户端配置方案。本站不出售任何账号或订阅代充。
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:24px;">
+        <a href="/ai/tools/" class="btn btn--primary">浏览全部 {AI_TOOLS.length} 款 AI 工具</a>
+        <a href="/ai/network/" class="btn btn--ghost-light">阅读 AI 网络指南</a>
+        <a href="/ai/compatibility/" class="btn btn--ghost-light">查看 AI 兼容性矩阵</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Category Hubs -->
+  <section class="section">
+    <div class="container">
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">CATEGORIES // 4 PILLARS</div>
+      <h2 class="section-title" style="margin-bottom:24px;">按分类浏览 AI 工具库</h2>
+
+      {
+        Object.values(AI_CATEGORY_META).map((cat) => {
+          const items = getAiToolsByCategory(cat.id);
+          return (
+            <div style="margin-bottom:44px;">
+              <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                <div>
+                  <h3 style="margin:0; font-size:1.3rem;">
+                    <a href={cat.href}>{cat.label}（{items.length}）</a>
+                  </h3>
+                  <p style="margin:4px 0 0; font-size:0.88rem; color:var(--ink-secondary);">{cat.description}</p>
+                </div>
+                <a href={cat.href} class="btn btn--outline btn--sm">进入分类页 →</a>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;">
+                {items.map((tool) => (
+                  <a href={`/ai/tools/${tool.slug}/`} class="card" style="display:flex; flex-direction:column; gap:10px; padding:16px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <img src={tool.logo} alt={`${tool.name} 标识占位`} width="40" height="40" loading="lazy" />
+                      <div>
+                        <strong style="display:block; font-size:0.98rem;">{tool.name}</strong>
+                        <span style="font-size:0.76rem; color:var(--ink-muted);">{tool.developer}</span>
+                      </div>
+                    </div>
+                    <p style="margin:0; font-size:0.83rem; color:var(--ink-secondary); line-height:1.55; flex:1;">{tool.description}</p>
+                    <div style="font-size:0.76rem; color:var(--accent-violet-deep); font-weight:700;">查看产品与网络档案 →</div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          );
+        })
+      }
+
+      <!-- Bottom AI Network & Clients Links -->
+      <div class="card" style="margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+        <div>
+          <h3 style="margin:0 0 4px;">需要配置 AI 客户端与终端代理？</h3>
+          <p style="margin:0; font-size:0.88rem; color:var(--ink-secondary);">
+            支持 {CLIENTS.map((c) => c.name).join(' / ')} 等主流客户端的分流与 TUN 模式指南。
+          </p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <a href="/clients/" class="btn btn--dark btn--sm">客户端教程</a>
+          <a href="/ai/network/" class="btn btn--outline btn--sm">AI 网络排查</a>
+        </div>
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

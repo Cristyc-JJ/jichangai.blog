@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllAirports } from '@/data/airports';
+import { AI_TOOLS, AI_CATEGORY_META } from '@/data/ai-tools';
+import { CLIENTS } from '@/data/clients';
+import { getCollection } from 'astro:content';
+
+const airports = getAllAirports();
+const posts = await getCollection('articles', ({ data }) => !data.draft);
+---
+
+<BaseLayout
+  title="HTML 网站地图 (Sitemap)"
+  description="爱(AI)机场（jichangai.blog）面向用户的完整 HTML 网站地图，收录全部核心栏目、12 家品牌档案、36 款 AI 工具与政策页面。"
+  canonicalPath="/sitemap/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>HTML 网站地图</span>
+      </nav>
+      <div class="section-eyebrow">HTML SITEMAP // FULL DIRECTORY</div>
+      <h1 class="section-title">网站地图（HTML Sitemap）</h1>
+      <p class="section-desc">
+        面向读者的全站页面索引。搜索引擎用 XML Sitemap 位于 <code>/sitemap-index.xml</code>。
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:22px; margin-top:28px;">
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:1.05rem;">核心栏目</h2>
+          <ul style="margin:0; padding-left:18px; line-height:1.9; font-size:0.9rem;">
+            <li><a href="/">首页</a></li>
+            <li><a href="/recommendations/">机场推荐中心</a></li>
+            <li><a href="/rankings/">机场排行榜（12 家）</a></li>
+            <li><a href="/plans/">统一套餐价格中心</a></li>
+            <li><a href="/compare/">12 家品牌横向对比</a></li>
+            <li><a href="/brands/">12 家品牌档案库</a></li>
+            <li><a href="/reviews/">品牌评测分析</a></li>
+            <li><a href="/ai/">AI 专区首页</a></li>
+            <li><a href="/ai/tools/">AI 工具目录总览</a></li>
+            <li><a href="/ai/network/">AI 网络指南</a></li>
+            <li><a href="/ai/compatibility/">AI 兼容性矩阵</a></li>
+            <li><a href="/clients/">客户端知识库</a></li>
+            <li><a href="/troubleshooting/">故障排查中心</a></li>
+            <li><a href="/articles/">文章知识库</a></li>
+            <li><a href="/search/">站内静态搜索</a></li>
+            <li><a href="/faq/">常见问题 FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:1.05rem;">AI 分类与客户端</h2>
+          <ul style="margin:0; padding-left:18px; line-height:1.9; font-size:0.9rem;">
+            {Object.values(AI_CATEGORY_META).map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+            {CLIENTS.map((c) => <li><a href={c.guideHref}>{c.name} 教程</a></li>)}
+          </ul>
+          <h2 style="margin:20px 0 12px; font-size:1.05rem;">政策与信任入口</h2>
+          <ul style="margin:0; padding-left:18px; line-height:1.9; font-size:0.9rem;">
+            <li><a href="/about/">关于我们</a></li>
+            <li><a href="/privacy/">隐私政策</a></li>
+            <li><a href="/terms/">服务条款</a></li>
+            <li><a href="/disclaimer/">免责声明</a></li>
+            <li><a href="/corrections/">内容纠错</a></li>
+            <li><a href="/changelog/">更新记录</a></li>
+            <li><a href="/contact/">联系与反馈</a></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px; font-size:1.05rem;">已发布文章（{posts.length}）</h2>
+          <ul style="margin:0; padding-left:18px; line-height:1.9; font-size:0.9rem;">
+            {posts.map((p) => <li><a href={`/articles/${p.slug}/`}>{p.data.title}</a></li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:22px;">
+        <h2 style="margin:0 0 12px; font-size:1.05rem;">12 家机场品牌独立档案</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          {airports.map((a) => <a href={`/brands/${a.slug}/`} class="badge badge--neutral">#{String(a.rank).padStart(2, '0')} {a.name} {a.englishName}</a>)}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:22px;">
+        <h2 style="margin:0 0 12px; font-size:1.05rem;">36 款 AI 工具产品档案</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          {AI_TOOLS.map((t) => <a href={`/ai/tools/${t.slug}/`} class="badge badge--info">{t.name}</a>)}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports } from '@/data/airports';
+
+const airports = getAllAirports();
+---
+
+<BaseLayout
+  title="品牌深度评测与资料分析（12 家机场）"
+  description="覆盖边缘节点 EdgeNova、极连云、光年梯等 12 家机场品牌的深度资料分析、套餐解析与购买前核对指南。"
+  canonicalPath="/reviews/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>品牌评测</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">BRAND REVIEWS // 12 AIRPORTS</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.6rem);">品牌评测与资料深度解析</h1>
+      <p class="section-desc">按固定品牌排序呈现 12 家机场的线路分析、套餐结构拆解与待核验项说明，不虚构未执行的实测数据。</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px; margin-top:28px;">
+        {
+          airports.map((a) => (
+            <article class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img src={a.logo} alt={`${a.name} Logo`} width="36" height="36" style="width:36px;height:36px;object-fit:contain;border-radius:8px;border:1px solid var(--border-hairline);padding:3px;" />
+                <div>
+                  <strong>#{String(a.rank).padStart(2, '0')} {a.name} {a.englishName}</strong>
+                  <div style="font-size:0.75rem; color:var(--ink-muted);">{a.lineType}</div>
+                </div>
+              </div>
+              <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary); flex:1;">{a.intro}</p>
+              <div style="display:flex; gap:8px;">
+                <a href={`/reviews/${a.slug}/`} class="btn btn--outline btn--sm">阅读评测分析</a>
+                <a href={`/brands/${a.slug}/`} class="btn btn--dark btn--sm">完整档案</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

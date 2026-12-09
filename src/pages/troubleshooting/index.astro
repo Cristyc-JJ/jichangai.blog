@@ -1,0 +1,120 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import FaqSection from '@/components/FaqSection.astro';
+import { SITE_CONFIG } from '@/config/site';
+import { getCollection } from 'astro:content';
+
+const troubleshootPosts = (await getCollection('articles', ({ data }) => !data.draft && data.category === 'client-troubleshooting')).sort(
+  (a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+
+const faultFaqs = [
+  {
+    q: '机场节点全部超时（Timeout）怎么快速排查？',
+    a: '按低风险顺序排查：1）确认本地宽带与系统时间是否准确（时间误差超过 90 秒会导致 TLS/VMess 握手失败）；2）登录品牌面板确认订阅是否到期或流量耗尽；3）在客户端重新拉取一次订阅；4）分别测试香港、日本、新加坡、美国不同地区节点，确认是单节点故障还是本地防火墙拦截。',
+  },
+  {
+    q: '出现 DNS 异常或 Fake-IP 冲突导致网页打不开怎么办？',
+    a: '若浏览器提示 DNS_PROBE_FINISHED_NXDOMAIN 或终端解析到异常 198.18.x.x 地址无法通信，先检查 Mihomo / Clash Verge Rev 的 DNS 设置是否被第三方杀毒或公司代理覆盖；尝试重启客户端 TUN 服务模式、刷新系统 DNS 缓存（Windows 执行 ipconfig /flushdns，macOS 执行 sudo killall -HUP mDNSResponder），并将国内常用域名加入 fake-ip-filter。',
+  },
+  {
+    q: '客户端提示“订阅更新失败”怎么处理？',
+    a: '订阅更新失败常见原因有三种：本地网络阻断了订阅下发域名、当前已开启的旧节点失效导致更新请求走坏代理超时，或订阅链接已被重置。排查时可先暂时关闭系统代理重试拉取；若仍失败，登录对应品牌面板获取最新订阅地址，或切换 Clash Verge Rev 内置的“通过代理更新订阅”选项。',
+  },
+  {
+    q: 'ChatGPT、Claude、Gemini 等 AI 网站无法连接或报 403 怎么办？',
+    a: '首先区分四层原因：1）查看官方状态页排除上游服务中断；2）用浏览器无痕模式排除 Cookie 与插件冲突；3）确认出口节点地区位于目标 AI 官方支持列表中（例如部分平台不支持香港出口）；4）检查客户端规则是否遗漏登录鉴权域名（如 auth.openai.com、oaistatic.com），并固定单一地区节点避免高频跨国切换。',
+  },
+  {
+    q: '终端或 IDE 调用 AI API 频繁超时（ETIMEDOUT / ECONNRESET）怎么解决？',
+    a: '命令行工具（Claude Code、Codex、Gemini CLI、Aider）默认不走系统浏览器代理。建议开启 Clash Verge Rev 的 TUN 虚拟网卡模式，或在终端中显式配置 HTTP_PROXY 与 HTTPS_PROXY 环境变量；同时避免将 AI API 策略组绑定到高频自动测速（url-test）节点组。',
+  },
+  {
+    q: '使用 AI 对话或编程时经常网络断流、回答输出到一半停止怎么办？',
+    a: '大模型流式输出依赖 SSE 长连接，对中途 TCP 断连和丢包极为敏感。排查步骤：1）将节点组从自动切换改为手动固定节点（select）；2）在 Cursor 中尝试切换 HTTP/1.1 兼容模式；3）在晚高峰 20:00–23:00 对比不同地区低丢包节点，排查是否存在运营商晚高峰拥堵。',
+  },
+  {
+    q: '为什么平时延迟正常，一到晚上 8 点后延迟突然升高？',
+    a: '20:00–23:00 为中国大陆国际宽带晚高峰，普通公网中转线路容易在跨境出口出现排队与丢包。可通过对比非高峰与晚高峰同一节点的延迟与丢包变化判断拥堵位置；同时确认客户端是否开启了不必要的全局模式导致大量国内视频/下载流量挤占代理通道。',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '故障排查中心', item: `${SITE_CONFIG.domain}/troubleshooting/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="故障排查中心：节点超时、DNS 异常、AI 连接失败与 API 断流诊断"
+  description="爱(AI)机场系统化故障排查中心：覆盖节点超时、DNS 异常、订阅更新失败、AI 网站无法连接、API 超时、网络断流与晚高峰延迟升高的分层排查步骤。"
+  canonicalPath="/troubleshooting/"
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>故障排查</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col">
+          <div class="section-eyebrow">TROUBLESHOOTING HUB // LAYERED DIAGNOSTICS</div>
+          <h1 class="section-title" style="font-size:clamp(1.85rem,3vw,2.45rem);">AI 网络与机场故障排查中心</h1>
+          <p class="section-desc">
+            遵循「本地设备与时间 → 订阅与客户端 → DNS 与分流规则 → 节点线路与晚高峰 → 平台服务状态与账号权限」五层低风险排查顺序，快速定位问题根因。
+          </p>
+
+          <div class="notice-box" style="margin:22px 0 28px;">
+            <strong>安全提醒：</strong>在任何排障截图或日志求助中，请务必隐去完整订阅链接、API Key、账号 Token、密码及个人手机号，切勿公开私密凭据。
+          </div>
+
+          <!-- 5-Step Diagnostic Ladder -->
+          <div class="card" style="margin-bottom:28px;">
+            <h2 style="margin:0 0 14px; font-size:1.15rem;">五步标准分层排查顺序</h2>
+            <ol style="margin:0; padding-left:20px; line-height:1.9; font-size:0.92rem; color:var(--ink-secondary);">
+              <li><strong>核对系统时间与本地网络</strong>：确认 Wi-Fi/宽带直连国内网站正常，操作系统开启自动同步时间；</li>
+              <li><strong>核对订阅状态与客户端模式</strong>：检查套餐是否过期或流量耗尽，确认客户端运行在「规则模式（Rule）」而非失效节点；</li>
+              <li><strong>检查终端与浏览器分流差异</strong>：浏览器正常但 CLI/IDE 超时时，启用 TUN 模式或配置终端 <code>HTTPS_PROXY</code>；</li>
+              <li><strong>排查 DNS 与缓存</strong>：清理浏览器无痕窗口与系统 DNS 缓存，确认未因 DNS 污染或 Fake-IP 冲突导致解析异常；</li>
+              <li><strong>区分平台故障与单节点波动</strong>：查阅 OpenAI / Anthropic / Google 官方状态页，并对比同地区其他节点表现。</li>
+            </ol>
+          </div>
+
+          <!-- Related Troubleshooting Articles -->
+          <h2 style="font-size:1.25rem; margin:0 0 14px;">专项故障排查与客户端教程</h2>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:28px;">
+            {
+              troubleshootPosts.map((post) => (
+                <article class="card" style="padding:18px 20px;">
+                  <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.78rem; color:var(--ink-muted); margin-bottom:6px;">
+                    <span>{post.data.categoryLabel}</span>
+                    <span class="mono">{post.data.updatedAt}</span>
+                  </div>
+                  <h3 style="margin:0 0 6px; font-size:1.05rem;">
+                    <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
+                  </h3>
+                  <p style="margin:0 0 8px; font-size:0.86rem; color:var(--ink-secondary);">{post.data.description}</p>
+                  <a href={`/articles/${post.slug}/`} style="font-size:0.84rem; font-weight:600; color:var(--accent-violet);">阅读完整排查步骤 →</a>
+                </article>
+              ))
+            }
+          </div>
+
+          <FaqSection
+            title="高频故障分类 FAQ（7 类核心问题）"
+            eyebrow="FAULT FAQ // DIAGNOSTIC Q&A"
+            items={faultFaqs}
+          />
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

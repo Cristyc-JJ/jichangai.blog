@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { SITE_CONFIG } from '@/config/site';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI 网络百科', item: `${SITE_CONFIG.domain}/ai/network/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="AI 网络指南与技术百科：ChatGPT、Claude、Gemini、Codex 与长连接架构"
+  description="系统讲解 AI 工具的网络需求、SSE 流式响应、WebSocket、长时间任务稳定性、DNS 与路由分流，以及平台服务状态与机场线路的边界。"
+  canonicalPath="/ai/network/"
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/ai/">AI 专区</a><span>/</span><span>AI 网络百科</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col card" style="padding:30px 32px;">
+          <div class="section-eyebrow">AI NETWORK ENGINEERING GUIDE</div>
+          <h1 class="section-title" style="font-size:clamp(1.8rem,3vw,2.4rem);">AI 网络指南与技术百科</h1>
+
+          <div class="notice-box" style="margin:20px 0 26px;">
+            <strong>核心边界声明：</strong>使用任何机场服务都无法保证所有 AI 平台在所有时间 100% 正常可用。实际体验由「平台服务状态 + 账号权限 + 地区政策 + 本地网络 + 客户端配置 + 节点线路」六层因素共同决定。
+          </div>
+
+          <div class="prose">
+            <h2 id="region-policy">1. 六层归因模型：区分平台、账号与网络</h2>
+            <ul>
+              <li><strong>平台服务状态</strong>：上游 OpenAI / Anthropic / Google 自身维护或算力拥堵，换任何节点均无效；</li>
+              <li><strong>账号权限与归属地</strong>：例如 Google 账号地区限制、支付风控或 API 额度耗尽；</li>
+              <li><strong>地区可用性政策</strong>：不同 AI 平台对出口国家/地区白名单要求不同；</li>
+              <li><strong>本地网络与运营商</strong>：家庭宽带、公司防火墙或校园网对特定端口的干扰；</li>
+              <li><strong>客户端与分流规则</strong>：终端不走系统代理、规则遗漏鉴权域名或 DNS 配置异常；</li>
+              <li><strong>机场线路与出口质量</strong>：晚高峰丢包、抖动、NAT 超时与共享 IP 信誉。</li>
+            </ul>
+
+            <h2 id="sse-ws">2. SSE 流式响应、WebSocket 与长连接稳定性</h2>
+            <p>
+              大模型逐字输出广泛使用 <strong>SSE（Server-Sent Events）</strong>，而实时语音、画布协作与部分 Agent 控制台则使用 <strong>WebSocket</strong>。详细排障请参阅 <a href="/articles/ai-api-timeout-and-sse-interruption/">AI API 连接超时与 SSE 流式响应中断排查指南</a>。
+            </p>
+
+            <h2 id="coding-cli">3. Claude Code、OpenAI Codex 与 IDE 代理要点</h2>
+            <p>
+              CLI 编程代理运行在终端进程中，不会自动读取浏览器的系统代理设置。推荐开启 <a href="/articles/clash-verge-rev-tutorial/">Clash Verge Rev TUN 虚拟网卡模式</a> 统一接管系统流量。延伸阅读：<a href="/articles/claude-code-network-guide/">Claude Code 网络指南</a> · <a href="/articles/codex-network-guide/">Codex 网络指南</a> · <a href="/articles/cursor-network-config-guide/">Cursor 网络配置</a>。
+            </p>
+
+            <h2 id="dns">4. DNS、Fake-IP 与代理协议百科</h2>
+            <p>
+              深入理解底层机制请参阅：<a href="/articles/dns-pollution-vs-leak/">DNS 污染与 DNS 泄漏区别</a> · <a href="/articles/proxy-protocols-explained/">七大主流代理协议解析</a> · <a href="/articles/residential-vs-datacenter-ip/">住宅 IP 与机房 IP 区别</a> · <a href="/articles/latency-jitter-packet-loss-peak/">延迟、抖动、丢包与晚高峰拥堵解析</a>。
+            </p>
+
+            <h2 id="lines">5. 线路术语（IPLC / IEPL / BGP）与流量倍率</h2>
+            <p>
+              专线架构有助于降低跨境公网拥堵风险，但并非端到端稳定的绝对担保。延伸阅读：<a href="/articles/iplc-iepl-bgp-explained/">IPLC、IEPL、BGP 线路区别解析</a> · <a href="/articles/traffic-multiplier-and-billing/">流量倍率与套餐核算指南</a>。
+            </p>
+          </div>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

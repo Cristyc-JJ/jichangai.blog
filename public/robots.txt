@@ -1,0 +1,4 @@
+# Development preview mode (indexable: false)
+# Production indexing must only be enabled via explicit user authorization.
+User-agent: *
+Disallow: /

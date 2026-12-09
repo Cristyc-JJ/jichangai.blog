@@ -1,0 +1,118 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports } from '@/data/airports';
+import { RANKING_NOTICE } from '@/config/rankings';
+
+const airports = getAllAirports();
+---
+
+<BaseLayout
+  title="AI 机场排行榜（12 家固定排序总榜）"
+  description="爱(AI)机场 12 家核心机场固定排行榜：边缘节点 EdgeNova 旗舰主推，极连云、光年梯等 11 家统一按固定序号展示。"
+  canonicalPath="/rankings/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>机场排行榜</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">FIXED RANKING TABLE // 12 BRANDS</div>
+      <h1 class="section-title" style="font-size:clamp(1.85rem,3vw,2.45rem);">AI 机场排行榜（全 12 家）</h1>
+      <p class="section-desc">{RANKING_NOTICE}</p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 18px;" role="group" aria-label="按线路或协议静态过滤">
+        <button type="button" class="btn btn--dark btn--sm rf-btn" data-rf="all">全部 12 家</button>
+        <button type="button" class="btn btn--outline btn--sm rf-btn" data-rf="IPLC">含 IPLC</button>
+        <button type="button" class="btn btn--outline btn--sm rf-btn" data-rf="IEPL">含 IEPL</button>
+        <button type="button" class="btn btn--outline btn--sm rf-btn" data-rf="BGP">含 BGP</button>
+        <button type="button" class="btn btn--outline btn--sm rf-btn" data-rf="VLESS">支持 VLESS</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="fixed-rankings-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>品牌</th>
+              <th>线路架构</th>
+              <th>月付参考</th>
+              <th>协议支持</th>
+              <th>节点 / 倍率</th>
+              <th>参考优惠码</th>
+              <th>操作入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              airports.map((a) => (
+                <tr
+                  data-line={a.lineType}
+                  data-proto={a.protocols.join(',')}
+                  style={a.rank === 1 ? 'background:#FAF9FF;' : ''}
+                >
+                  <td class="mono" style="font-weight:700; color:var(--ink-muted);">
+                    {String(a.rank).padStart(2, '0')}
+                  </td>
+                  <td>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <img src={a.logo} alt={`${a.name} Logo`} width="34" height="34" style="width:34px;height:34px;object-fit:contain;border-radius:8px;border:1px solid var(--border-hairline);background:#fff;padding:3px;" />
+                      <div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                          <a href={`/brands/${a.slug}/`} style="font-weight:700;">{a.name}</a>
+                          {a.rank === 1 && <span class="badge badge--info">旗舰主推</span>}
+                        </div>
+                        <span style="font-size:0.75rem; color:var(--ink-muted);">{a.englishName} · {a.id}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{a.lineType}</td>
+                  <td class="tabular">{a.startingMonthly}</td>
+                  <td>{a.protocols.join(' / ')}</td>
+                  <td style="font-size:0.84rem;">
+                    <div>{a.nodeCount}</div>
+                    <div style="color:var(--ink-muted);">倍率：{a.trafficMultiplier}</div>
+                  </td>
+                  <td class="mono" style="font-weight:700;">{a.coupon?.code ?? '—'}</td>
+                  <td style="white-space:nowrap;">
+                    <a href={`/brands/${a.slug}/`} class="btn btn--outline btn--sm">查看品牌</a>
+                    <a href={a.registrationUrl} target="_blank" rel="noopener noreferrer" class:list={['btn', 'btn--sm', a.rank === 1 ? 'btn--primary' : 'btn--dark']}>进入注册</a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.rf-btn');
+  const rows = document.querySelectorAll<HTMLTableRowElement>('#fixed-rankings-table tbody tr');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.rf || 'all';
+      btns.forEach((b) => {
+        b.classList.toggle('btn--dark', b === btn);
+        b.classList.toggle('btn--outline', b !== btn);
+      });
+      rows.forEach((r) => {
+        if (val === 'all') {
+          r.style.display = '';
+          return;
+        }
+        const ok = (r.dataset.line || '').includes(val) || (r.dataset.proto || '').includes(val);
+        r.style.display = ok ? '' : 'none';
+      });
+    });
+  });
+</script>

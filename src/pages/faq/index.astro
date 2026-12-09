@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+
+const faqs = [
+  {
+    id: 'what-is-ai-airport',
+    q: '「爱(AI)机场」是民航机场，还是 ChatGPT/Claude 官方网站？',
+    a: '都不是。爱(AI)机场（jichangai.blog）专注 AI 工具网络连接需求与 12 家机场品牌资料整理，并非航空运输网站，也不是 OpenAI、Anthropic、Google、xAI 等 AI 平台的官方网站。',
+  },
+  {
+    id: 'brand-order',
+    q: '本站 12 家机场品牌的排序依据是什么？',
+    a: '全站统一采用固定品牌排序：前三重点推荐为 01 边缘节点 EdgeNova（第一主推）、02 极连云 JiLianYun（第二推荐）、03 光年梯 Lightyear（第三推荐），其余 04–12 家按固定档案顺序展示。不采用动态个性化推荐，也不会因低价自动重排。',
+  },
+  {
+    id: 'price-conflict',
+    q: '为什么部分品牌会注明“以当前套餐页面为准”或存在两个参考价格？',
+    a: '例如边缘节点限时年付在参考资料中同时存在 ¥89 与 ¥98 记录。本站坚持不删改已发现的资料冲突，也不自动挑选低价作为承诺，请通过对应品牌的「进入注册」按钮以实时结算页面为准。',
+  },
+  {
+    id: 'node-timeout',
+    q: '遇到机场节点全部超时或晚高峰变慢怎么排查？',
+    a: '建议按低风险顺序排查：① 确认本地宽带与系统时间；② 检查订阅是否过期或流量耗尽；③ 在 Clash Verge Rev / Mihomo 中切换不同地区节点对比；④ 核对是否因 DNS 或分流规则误配导致。',
+  },
+  {
+    id: 'ai-store',
+    q: 'AI 工具库里的产品提供账号出售、会员合租或代充吗？',
+    a: '不提供。本站 AI 工具目录为纯信息导航与知识百科，只提供产品简介、支持平台、网络需求分析与官方参考链接。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="常见问题 FAQ"
+  description="关于爱(AI)机场网站定位、12 家品牌排序、价格冲突核对、节点超时与 AI 工具目录的常见问题解答。"
+  canonicalPath="/faq/"
+  jsonLd={faqSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>常见问题 FAQ</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">FAQ // FREQUENTLY ASKED QUESTIONS</div>
+      <h1 class="section-title" style="font-size:clamp(1.85rem,3vw,2.45rem);">常见问题解答</h1>
+
+      <div style="display:flex; flex-direction:column; gap:14px; margin-top:26px;">
+        {
+          faqs.map((f) => (
+            <article id={f.id} class="card">
+              <h2 style="margin:0 0 8px; font-size:1.08rem;">{f.q}</h2>
+              <p style="margin:0; font-size:0.92rem; color:var(--ink-secondary); line-height:1.75;">{f.a}</p>
+            </article>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

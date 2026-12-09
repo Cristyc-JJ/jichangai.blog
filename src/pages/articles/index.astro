@@ -1,0 +1,99 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getCollection } from 'astro:content';
+import { SITE_CONFIG } from '@/config/site';
+
+const posts = (await getCollection('articles', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+
+const categories = [
+  { id: 'all', label: `全部文章 (${posts.length})` },
+  { id: 'ai-airport', label: `AI 机场与工具 (${posts.filter((p) => p.data.category === 'ai-airport').length})` },
+  { id: 'ai-network', label: `网络技术百科 (${posts.filter((p) => p.data.category === 'ai-network').length})` },
+  { id: 'airport-guide', label: `线路与套餐 (${posts.filter((p) => p.data.category === 'airport-guide').length})` },
+  { id: 'client-troubleshooting', label: `客户端与排障 (${posts.filter((p) => p.data.category === 'client-troubleshooting').length})` },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '文章知识库', item: `${SITE_CONFIG.domain}/articles/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="深度文章与 AI 网络知识库"
+  description="爱(AI)机场原创技术指南、AI 机场选型分析、ChatGPT/Claude/Gemini/Codex 网络指南、协议百科、客户端教程与故障排查文章列表。"
+  canonicalPath="/articles/"
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>文章知识库</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col">
+          <div class="section-eyebrow">EDITORIAL KNOWLEDGE HUB // {posts.length} ARTICLES</div>
+          <h1 class="section-title" style="font-size:clamp(1.85rem,3vw,2.45rem);">深度指南与技术知识库</h1>
+          <p class="section-desc">
+            每篇文章均采用 Answer-First（直接答案优先）结构，配备目录、对比表、步骤清单、对应 FAQ 与参考来源，按搜索意图独立建页不重复。
+          </p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 20px;" role="group" aria-label="文章分类筛选">
+            {categories.map((c, idx) => (
+              <button type="button" class:list={['btn', 'btn--sm', idx === 0 ? 'btn--dark' : 'btn--outline', 'art-cat-btn']} data-cat={c.id}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;" id="articles-feed">
+            {
+              posts.map((post) => (
+                <article class="card" data-cat={post.data.category} style="padding:20px 22px;">
+                  <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.78rem; color:var(--ink-muted); margin-bottom:6px; flex-wrap:wrap;">
+                    <span class="badge badge--info">{post.data.categoryLabel}</span>
+                    <span class="mono">{post.data.updatedAt} · 约 {post.data.readingMinutes} 分钟阅读</span>
+                  </div>
+                  <h2 style="margin:0 0 8px; font-size:1.14rem; line-height:1.4;">
+                    <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
+                  </h2>
+                  <p style="margin:0 0 10px; font-size:0.88rem; color:var(--ink-secondary);">{post.data.description}</p>
+                  <a href={`/articles/${post.slug}/`} style="font-size:0.85rem; font-weight:600; color:var(--accent-violet);">
+                    阅读全文 →
+                  </a>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.art-cat-btn');
+  const items = document.querySelectorAll<HTMLElement>('#articles-feed article');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const c = btn.dataset.cat || 'all';
+      btns.forEach((b) => {
+        b.classList.toggle('btn--dark', b === btn);
+        b.classList.toggle('btn--outline', b !== btn);
+      });
+      items.forEach((el) => {
+        el.style.display = c === 'all' || el.dataset.cat === c ? '' : 'none';
+      });
+    });
+  });
+</script>

@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports, type AirportEntity } from '@/data/airports';
+import { AIRPORT_EDITORIAL } from '@/data/airport-editorial';
+
+export function getStaticPaths() {
+  return getAllAirports().map((airport) => ({
+    params: { slug: airport.slug },
+    props: { airport },
+  }));
+}
+
+interface Props {
+  airport: AirportEntity;
+}
+
+const { airport } = Astro.props;
+const editorial = AIRPORT_EDITORIAL[airport.slug];
+---
+
+<BaseLayout
+  title={`${airport.name} ${airport.englishName} 深度评测与套餐解析`}
+  description={`围绕线路架构、套餐梯度、协议支持与 AI 网络场景，全面解析 ${airport.name}（${airport.englishName}）的特点与购买前核对事项。`}
+  canonicalPath={`/reviews/${airport.slug}/`}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/reviews/">品牌评测</a><span>/</span><span>{airport.name}</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col card" style="padding:30px 32px;">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <img src={airport.logo} alt={`${airport.name} Logo`} width="48" height="48" style="width:48px;height:48px;object-fit:contain;border-radius:10px;border:1px solid var(--border-hairline);background:#fff;padding:4px;" />
+        <div>
+          <div class="section-eyebrow">REVIEW // {airport.id} · {airport.recommendationLevel}</div>
+          <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.3rem);">{airport.name}（{airport.englishName}）评测与解析</h1>
+        </div>
+      </div>
+
+      <div class="notice-box" style="margin:18px 0 26px;">
+        <strong>评测口径说明：</strong>本页基于品牌公开档案与参考资料完成结构化解析，AI 工具兼容性与晚高峰测速均保持真实证据状态（未测试项不虚构实测结果）。
+      </div>
+
+      <div class="prose">
+        <h2>核心定位与线路评估</h2>
+        <p>{editorial.lineAnalysis}</p>
+        <h2>AI 使用场景解析</h2>
+        <p>{editorial.aiDeepGuide}</p>
+        <h2>套餐选择建议</h2>
+        <ul>{editorial.planSelectionGuide.map((s) => <li>{s}</li>)}</ul>
+        <h2>已知局限与冲突记录</h2>
+        <ul>
+          {airport.limitations.map((l) => <li>{l}</li>)}
+          {airport.conflicts.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
+
+      <div style="margin-top:28px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a href={airport.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary">进入注册</a>
+        <a href={`/brands/${airport.slug}/`} class="btn btn--dark">查看完整品牌档案</a>
+        <a href="/compare/" class="btn btn--outline">横向品牌对比</a>
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,136 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { getAllAirports } from '@/data/airports';
+import { AI_TOOLS } from '@/data/ai-tools';
+import { CLIENTS } from '@/data/clients';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('articles', ({ data }) => !data.draft);
+
+const searchIndex = [
+  ...getAllAirports().map((a) => ({
+    type: '机场品牌',
+    title: `#${String(a.rank).padStart(2, '0')} ${a.name} ${a.englishName}`,
+    desc: `${a.lineType} · ${a.startingMonthly} · ${a.intro}`,
+    href: `/brands/${a.slug}/`,
+    keywords: `${a.name} ${a.englishName} ${a.id} ${a.lineType} ${a.protocols.join(' ')} ${a.coupon?.code ?? ''}`,
+  })),
+  ...AI_TOOLS.map((t) => ({
+    type: 'AI 工具',
+    title: `${t.name} (${t.developer})`,
+    desc: t.description,
+    href: `/ai/tools/${t.slug}/`,
+    keywords: `${t.name} ${t.aliases.join(' ')} ${t.developer} ${t.categoryLabel}`,
+  })),
+  ...CLIENTS.map((c) => ({
+    type: '客户端',
+    title: c.name,
+    desc: c.summary,
+    href: c.guideHref,
+    keywords: `${c.name} ${c.kernel} ${c.platforms.join(' ')}`,
+  })),
+  ...posts.map((p) => ({
+    type: '文章',
+    title: p.data.title,
+    desc: p.data.description,
+    href: `/articles/${p.slug}/`,
+    keywords: `${p.data.title} ${p.data.keywords.join(' ')}`,
+  })),
+];
+---
+
+<BaseLayout
+  title="站内静态搜索"
+  description="在爱(AI)机场静态索引中快速检索 12 家机场品牌、36 款 AI 工具、客户端教程与深度文章。"
+  canonicalPath="/search/"
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>站内搜索</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">STATIC SEARCH // {searchIndex.length} ITEMS</div>
+      <h1 class="section-title" style="font-size:clamp(1.85rem,3vw,2.4rem);">站内静态搜索</h1>
+      <p class="section-desc">实时检索全站 12 家机场品牌、36 款 AI 工具、客户端与技术文章索引。</p>
+
+      <div style="margin:24px 0;">
+        <label for="site-search-input" class="sr-only">输入关键词搜索</label>
+        <input
+          id="site-search-input"
+          type="search"
+          placeholder="输入关键词，例如：边缘节点、极连云、光年梯、Claude Code、IEPL、VLESS..."
+          style="width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--border-strong); font-size:1rem; background:var(--bg-surface);"
+        />
+      </div>
+
+      <div id="search-count" class="mono" style="font-size:0.82rem; color:var(--ink-muted); margin-bottom:14px;">
+        显示全部 {searchIndex.length} 条索引中的前 20 条
+      </div>
+
+      <div id="search-results" style="display:flex; flex-direction:column; gap:10px;">
+        {
+          searchIndex.slice(0, 20).map((item) => (
+            <a href={item.href} class="card" style="padding:14px 18px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                <span class="badge badge--info">{item.type}</span>
+                <strong>{item.title}</strong>
+              </div>
+              <p style="margin:0; font-size:0.85rem; color:var(--ink-secondary);">{item.desc}</p>
+            </a>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ searchIndex }}>
+  const input = document.getElementById('site-search-input');
+  const resultsEl = document.getElementById('search-results');
+  const countEl = document.getElementById('search-count');
+
+  function render(items, q) {
+    const shown = items.slice(0, 30);
+    countEl.textContent = q
+      ? `关键词「${q}」命中 ${items.length} 条结果`
+      : `显示全部 ${searchIndex.length} 条索引中的前 20 条`;
+    resultsEl.innerHTML = shown
+      .map(
+        (it) => `
+      <a href="${it.href}" class="card" style="padding:14px 18px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+          <span class="badge badge--info">${it.type}</span>
+          <strong>${it.title}</strong>
+        </div>
+        <p style="margin:0; font-size:0.85rem; color:var(--ink-secondary);">${it.desc}</p>
+      </a>`
+      )
+      .join('');
+    if (shown.length === 0) {
+      resultsEl.innerHTML = '<div class="notice-box">未找到匹配内容，请尝试更换关键词。</div>';
+    }
+  }
+
+  if (input) {
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        render(searchIndex.slice(0, 20), '');
+        return;
+      }
+      const matched = searchIndex.filter(
+        (it) =>
+          it.title.toLowerCase().includes(q) ||
+          it.desc.toLowerCase().includes(q) ||
+          it.keywords.toLowerCase().includes(q)
+      );
+      render(matched, input.value.trim());
+    });
+  }
+</script>

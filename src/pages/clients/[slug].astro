@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import FaqSection from '@/components/FaqSection.astro';
+import { CLIENTS, type ClientEntity } from '@/data/clients';
+import { SITE_CONFIG } from '@/config/site';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientEntity;
+}
+
+const { client } = Astro.props;
+
+const clientFaqs = [
+  {
+    q: `${client.name} 如何安全下载官方正版？`,
+    a: `请务必仅通过其官方仓库或官方商店渠道（${client.officialChannel}）获取安装包，切勿从不明网盘或搜索引擎广告页下载二次打包版本。`,
+  },
+  {
+    q: `${client.name} 支持哪些代理协议与系统平台？`,
+    a: `${client.name}（内核：${client.kernel}）支持 ${client.platforms.join('、')} 平台，常见兼容协议包括 ${client.protocols.join('、')}。`,
+  },
+  {
+    q: `使用 ${client.name} 连接 AI 工具时最推荐哪种路由模式？`,
+    a: `日常推荐使用规则模式（Rule / 配置分流），让国内网站与 DeepSeek/Kimi 等国内 AI 直连，海外 ChatGPT/Claude/Gemini 走固定支持地区节点；桌面端运行终端 AI 编程代理时建议开启 TUN 虚拟网卡模式。`,
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_CONFIG.domain}/` },
+    { '@type': 'ListItem', position: 2, name: '客户端教程', item: `${SITE_CONFIG.domain}/clients/` },
+    { '@type': 'ListItem', position: 3, name: client.name, item: `${SITE_CONFIG.domain}/clients/${client.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${client.name} 客户端配置与 AI 分流教程`}
+  description={`${client.name}（内核：${client.kernel}）官方渠道、支持协议、支持平台、AI 工具网络连接配置要点与常见问题 FAQ。`}
+  canonicalPath={`/clients/${client.slug}/`}
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/clients/">客户端知识库</a><span>/</span><span>{client.name}</span>
+      </nav>
+
+      <div class="with-right-sidebar">
+        <div class="main-col card" style="padding:30px 32px;">
+          <div class="section-eyebrow">CLIENT GUIDE // {client.kernel}</div>
+          <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.35rem);">{client.name}</h1>
+
+          <div class="prose" style="margin-top:20px;">
+            <p>{client.summary}</p>
+            <ul>
+              <li><strong>底层内核：</strong>{client.kernel}</li>
+              <li><strong>支持平台：</strong>{client.platforms.join(' / ')}</li>
+              <li><strong>授权方式：</strong>{client.licenseType}</li>
+              <li><strong>常见协议：</strong>{client.protocols.join('、')}</li>
+              <li><strong>AI 场景适配：</strong>{client.aiSuitability}</li>
+              <li>
+                <strong>官方渠道参考：</strong>
+                <a href={client.officialChannel} target="_blank" rel="noopener noreferrer" style="color:var(--accent-violet); text-decoration:underline;">
+                  {client.officialChannel}
+                </a>
+              </li>
+            </ul>
+
+            <h2>标准配置与 AI 使用建议</h2>
+            <ol>
+              <li>从官方渠道下载对应 CPU 架构与系统版本的安装包；</li>
+              <li>导入机场订阅链接后切换至<strong>规则模式（Rule）</strong>，避免国内服务与国内 AI 绕路浪费流量；</li>
+              <li>使用终端 AI 编程工具（Claude Code / Codex / Gemini CLI）时，优先启用桌面端 TUN 模式或配置终端代理环境变量；</li>
+              <li>为常用海外 AI 平台绑定单一支持地区的手动固定节点，切勿在公开页面暴露完整订阅链接。</li>
+            </ol>
+          </div>
+
+          <FaqSection title={`${client.name} 常见问题 FAQ`} eyebrow="CLIENT FAQ" items={clientFaqs} />
+
+          <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="/articles/clash-verge-rev-tutorial/" class="btn btn--primary btn--sm">Clash Verge Rev 实操教程</a>
+            <a href="/troubleshooting/" class="btn btn--outline btn--sm">故障排查中心</a>
+            <a href="/clients/" class="btn btn--outline btn--sm">返回客户端列表</a>
+          </div>
+        </div>
+
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

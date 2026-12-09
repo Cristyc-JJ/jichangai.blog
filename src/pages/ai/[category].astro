@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RightSidebar from '@/components/RightSidebar.astro';
+import { AI_CATEGORY_META, getAiToolsByCategory, type AiToolCategory } from '@/data/ai-tools';
+
+export function getStaticPaths() {
+  return (Object.keys(AI_CATEGORY_META) as AiToolCategory[]).map((category) => ({
+    params: { category },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: AiToolCategory;
+}
+
+const { category } = Astro.props;
+const meta = AI_CATEGORY_META[category];
+const tools = getAiToolsByCategory(category);
+---
+
+<BaseLayout
+  title={`${meta.label} - AI 工具图鉴`}
+  description={meta.description}
+  canonicalPath={meta.href}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><a href="/ai/">AI 专区</a><span>/</span><span>{meta.label}</span>
+      </nav>
+      <div class="with-right-sidebar">
+        <div class="main-col">
+      <div class="section-eyebrow">AI CATEGORY // {tools.length} TOOLS</div>
+      <h1 class="section-title" style="font-size:clamp(1.9rem,3vw,2.5rem);">{meta.label}</h1>
+      <p class="section-desc">{meta.description}</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; margin-top:28px;">
+        {
+          tools.map((tool) => (
+            <a href={`/ai/tools/${tool.slug}/`} class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <img src={tool.logo} alt={`${tool.name} 标识占位`} width="44" height="44" />
+                <div>
+                  <strong style="display:block; font-size:1.02rem;">{tool.name}</strong>
+                  <span style="font-size:0.78rem; color:var(--ink-muted);">{tool.developer}</span>
+                </div>
+              </div>
+              <p style="margin:0; font-size:0.86rem; color:var(--ink-secondary); flex:1;">{tool.description}</p>
+              <div style="font-size:0.78rem; color:var(--ink-muted);">协议重点：{tool.networkProfile.protocolFocus}</div>
+            </a>
+          ))
+        }
+      </div>
+        </div>
+        <RightSidebar />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

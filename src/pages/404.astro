@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的页面不存在或已移动。"
+  canonicalPath="/404/"
+>
+  <section class="section">
+    <div class="container container--narrow" style="text-align:center; padding-block:48px;">
+      <div class="section-eyebrow" style="justify-content:center;">HTTP 404 // NOT FOUND</div>
+      <h1 class="section-title" style="font-size:2.4rem;">页面未找到</h1>
+      <p style="color:var(--ink-secondary); margin:14px auto 26px; max-width:46ch;">
+        抱歉，该链接对应的页面不存在。您可以返回首页、使用站内搜索，或通过 HTML 网站地图浏览全部栏目。
+      </p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="/" class="btn btn--primary">返回首页</a>
+        <a href="/search/" class="btn btn--outline">站内搜索</a>
+        <a href="/sitemap/" class="btn btn--outline">HTML 网站地图</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

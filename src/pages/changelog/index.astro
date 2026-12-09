@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllAirports, getAllPlansFlat } from '@/data/airports';
+import { AI_TOOLS } from '@/data/ai-tools';
+
+const airports = getAllAirports();
+const totalPlans = getAllPlansFlat().length;
+---
+
+<BaseLayout
+  title="站点更新记录"
+  description="爱(AI)机场（jichangai.blog）版本建设、12 家品牌数据库导入与内容更新日志。"
+  canonicalPath="/changelog/"
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>更新记录</span>
+      </nav>
+      <div class="section-eyebrow">CHANGELOG</div>
+      <h1 class="section-title">站点更新记录</h1>
+
+      <div style="display:flex; flex-direction:column; gap:16px; margin-top:24px;">
+        <article class="card">
+          <div class="mono" style="font-size:0.8rem; color:var(--accent-violet-deep); font-weight:700;">2026-12-09 · Phase 02 品牌体系导入完成</div>
+          <h2 style="margin:6px 0 8px; font-size:1.15rem;">12 家机场品牌统一数据库、真实 WebP Logo、独立档案页与横向对比上线</h2>
+          <ul style="margin:0; padding-left:18px; font-size:0.9rem; color:var(--ink-secondary);">
+            <li>建立统一品牌数据库 <code>src/data/airports.ts</code>，导入 {airports.length} 家品牌、{totalPlans} 档静态套餐及全部 12 枚真实 WebP Logo；</li>
+            <li>固化全站品牌排序：01 边缘节点 EdgeNova（第一主推）→ 02 极连云 JiLianYun（第二推荐）→ 03 光年梯 Lightyear（第三推荐）→ 04–12 其余品牌；</li>
+            <li>验证全部 12 个注册入口连通性，修复云界线 URL 格式并验证榴莲云 HTTPS 升级支持；</li>
+            <li>新增 <code>/compare/</code> 品牌横向静态对比工具，并同步升级 12×8 AI 兼容性矩阵；</li>
+            <li>完整保留第一阶段 {AI_TOOLS.length} 款 AI 工具图鉴、AI 网络指南与技术文章。</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#171B2C"/>
+  <!-- Stylized geometric "爱" roof + AI node arc -->
+  <path d="M16 20C23 15 41 15 48 20" stroke="#35C9C1" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M15 28H49" stroke="#8275FF" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.55"/>
+  <!-- Integrated A + I glyph -->
+  <path d="M18 48L27.5 23L37 48" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 39.5H33.5" stroke="#35C9C1" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M44.5 24V48" stroke="#8275FF" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="44.5" cy="18.5" r="2.6" fill="#35C9C1"/>
+</svg>

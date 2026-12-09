@@ -1,0 +1,489 @@
+---
+import { getAllAirports } from '@/data/airports';
+import { AI_TOOLS } from '@/data/ai-tools';
+import { SITE_CONFIG } from '@/config/site';
+
+const allAirports = getAllAirports();
+const edgenova = allAirports[0];
+const innerOrbitBrands = [
+  { brand: allAirports[1], x: 30, y: 36 }, // 极连云
+  { brand: allAirports[2], x: 70, y: 36 }, // 光年梯
+  { brand: allAirports[3], x: 32, y: 67 }, // 速界
+  { brand: allAirports[7], x: 68, y: 67 }, // 大佬云
+];
+
+// 8 Official AI Brand SVG Icons positioned cleanly on the outer orbital hairline
+const aiNodes = [
+  { name: 'ChatGPT', slug: 'chatgpt', logo: '/logos/ai/chatgpt.svg', x: 15, y: 18, info: 'ChatGPT · 多模态对话与推理 · 关注出口地区与 SSE 流式稳定' },
+  { name: 'Claude', slug: 'claude', logo: '/logos/ai/claude.svg', x: 50, y: 8, info: 'Claude · 长文本与代码推理 · 建议固定单一支持地区节点' },
+  { name: 'Gemini', slug: 'gemini', logo: '/logos/ai/gemini.svg', x: 85, y: 18, info: 'Gemini · 原生多模态 · 需区分出口地区与 Google 账号归属地' },
+  { name: 'Cursor', slug: 'cursor', logo: '/logos/ai/cursor.svg', x: 92, y: 50, info: 'Cursor · AI 原生代码编辑器 · 关注 HTTP/2 与低延迟补全' },
+  { name: 'Copilot', slug: 'github-copilot', logo: '/logos/ai/github-copilot.svg', x: 85, y: 82, info: 'GitHub Copilot · IDE 代码补全 · 依赖低延迟亚太节点' },
+  { name: 'DeepSeek', slug: 'deepseek', logo: '/logos/ai/deepseek.svg', x: 50, y: 92, info: 'DeepSeek · 深度推理大模型 · 代理环境下建议配置国内直连分流' },
+  { name: 'Midjourney', slug: 'midjourney', logo: '/logos/ai/midjourney.svg', x: 15, y: 82, info: 'Midjourney · AI 图像创作 · 关注高清原图 CDN 下载带宽' },
+  { name: 'Perplexity', slug: 'perplexity', logo: '/logos/ai/perplexity.svg', x: 8, y: 50, info: 'Perplexity · AI 引文搜索 · 关注出口 IP 信誉与校验频率' },
+];
+---
+
+<section class="editorial-hero" aria-label="爱(AI)机场 首屏">
+  <div class="container">
+    <div class="hero-canvas">
+      <!-- Layer 1: Primary Editorial Narrative -->
+      <div class="hero-narrative">
+        <div class="hero-eyebrow mono">
+          <span>爱(AI)机场 · AI JICHANG</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>AI NETWORK ATLAS</span>
+        </div>
+
+        <h1 class="hero-h1">AI机场推荐与梯子排行榜</h1>
+
+        <p class="hero-lead">
+          围绕 ChatGPT、Claude、Gemini、Codex 与 Claude Code 等主流 AI 工具，提供 12 家机场静态套餐档案、{AI_TOOLS.length} 款 AI 工具官方图鉴、线路知识与网络排障指南。
+        </p>
+
+        <div class="hero-cta-row">
+          <a href={edgenova.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+            进入边缘节点注册
+          </a>
+          <a href="#rankings-section" class="btn btn--outline">浏览 12 家排行榜</a>
+          <a href="#ai-atlas-section" class="btn-text-link">AI 工具图鉴 →</a>
+        </div>
+
+        <div class="hero-meta-strip">
+          <div class="hm-item">
+            <strong class="mono">{allAirports.length}</strong>
+            <span>机场品牌档案</span>
+          </div>
+          <div class="hm-item">
+            <strong class="mono">{AI_TOOLS.length}</strong>
+            <span>AI 工具收录</span>
+          </div>
+          <div class="hm-item">
+            <strong class="mono">{SITE_CONFIG.dataSnapshot.siteUpdatedAt}</strong>
+            <span>静态数据更新</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 2: Seamless Architectural Airport × AI Fusion Atlas (no heavy box) -->
+      <div class="hero-atlas-layer" id="fusion-atlas">
+        <div class="atlas-stage">
+          <svg class="atlas-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Quiet concentric architectural hairlines -->
+            <circle cx="50" cy="50" r="22" fill="none" stroke="#DFE3EF" stroke-width="0.35" stroke-dasharray="1.3 1.3" />
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#E4E8F2" stroke-width="0.35" />
+
+            <!-- Restrained bezier routing hairlines from center flagship to outer AI logos -->
+            {aiNodes.map((n) => (
+              <path
+                d={`M 50 50 Q ${(50 + n.x) / 2 + (n.y > 50 ? 3 : -3)} ${(50 + n.y) / 2 + (n.x > 50 ? -3 : 3)} ${n.x} ${n.y}`}
+                fill="none"
+                stroke="#CFD6E8"
+                stroke-width="0.4"
+                class="atlas-path"
+                data-target={n.slug}
+              />
+            ))}
+          </svg>
+
+          <!-- Center Flagship Node: ONLY EdgeNova is emphasized -->
+          <button
+            type="button"
+            class="atlas-node atlas-core is-selected"
+            style="left:50%; top:50%;"
+            data-label="旗舰主推｜边缘节点 EdgeNova"
+            data-detail="全线 IPLC 专线 · ¥22/月 (120GB) · 200+ 节点 · 1x 倍率 · 优惠码 xk808"
+            data-href="/brands/edgenova/"
+            aria-label="边缘节点 EdgeNova"
+          >
+            <span class="core-img-wrap">
+              <img src={edgenova.logo} alt="边缘节点 EdgeNova Logo" width="44" height="44" />
+            </span>
+            <span class="core-caption">边缘节点 · 主推</span>
+          </button>
+
+          <!-- Quiet Inner Orbital Brand Logos (no loud badges) -->
+          {innerOrbitBrands.map(({ brand, x, y }) => (
+            <button
+              type="button"
+              class="atlas-node atlas-brand"
+              style={`left:${x}%; top:${y}%;`}
+              data-label={`收录品牌｜${brand.name} ${brand.englishName}`}
+              data-detail={`${brand.lineType} · ${brand.startingMonthly} · ${brand.nodeCount}`}
+              data-href={`/brands/${brand.slug}/`}
+              aria-label={`${brand.name} ${brand.englishName}`}
+            >
+              <span class="brand-img-wrap">
+                <img src={brand.logo} alt={`${brand.name} Logo`} width="28" height="28" />
+              </span>
+            </button>
+          ))}
+
+          <!-- Outer Ring: Official AI Tool Logos -->
+          {aiNodes.map((n) => (
+            <button
+              type="button"
+              class="atlas-node atlas-ai"
+              style={`left:${n.x}%; top:${n.y}%;`}
+              data-ai-slug={n.slug}
+              data-label={`AI 工具｜${n.name}`}
+              data-detail={n.info}
+              data-href={`/ai/tools/${n.slug}/`}
+              aria-label={n.name}
+            >
+              <span class="ai-img-wrap">
+                <img src={n.logo} alt={`${n.name} 官方 Logo`} width="24" height="24" />
+              </span>
+              <span class="ai-caption">{n.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Quiet Single-Line Editorial Readout -->
+        <div class="atlas-readout" aria-live="polite">
+          <div class="readout-copy">
+            <strong id="tel-label">旗舰主推｜边缘节点 EdgeNova</strong>
+            <span id="tel-detail">全线 IPLC 专线 · ¥22/月 (120GB) · 200+ 节点 · 1x 倍率 · 优惠码 xk808</span>
+          </div>
+          <a href="/brands/edgenova/" id="tel-link" class="readout-link">查看档案 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const nodes = document.querySelectorAll<HTMLButtonElement>('#fusion-atlas .atlas-node');
+  const paths = document.querySelectorAll<SVGPathElement>('#fusion-atlas .atlas-path');
+  const labelEl = document.getElementById('tel-label');
+  const detailEl = document.getElementById('tel-detail');
+  const linkEl = document.getElementById('tel-link') as HTMLAnchorElement | null;
+
+  function selectNode(node: HTMLButtonElement) {
+    nodes.forEach((n) => n.classList.remove('is-selected'));
+    node.classList.add('is-selected');
+    if (labelEl) labelEl.textContent = node.dataset.label || '';
+    if (detailEl) detailEl.textContent = node.dataset.detail || '';
+    if (linkEl && node.dataset.href) linkEl.href = node.dataset.href;
+
+    const aiSlug = node.dataset.aiSlug;
+    paths.forEach((p) => {
+      if (!aiSlug) {
+        p.classList.remove('is-lit', 'is-dim');
+      } else {
+        const hit = p.dataset.target === aiSlug;
+        p.classList.toggle('is-lit', hit);
+        p.classList.toggle('is-dim', !hit);
+      }
+    });
+  }
+
+  nodes.forEach((n) => {
+    n.addEventListener('click', () => selectNode(n));
+    n.addEventListener('mouseenter', () => selectNode(n));
+  });
+</script>
+
+<style>
+  .editorial-hero {
+    padding: 46px 0 58px;
+    background:
+      radial-gradient(circle at 74% 46%, rgba(86, 72, 229, 0.055), transparent 44%),
+      var(--bg-page);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  /* One cohesive canvas — NO two-box border split */
+  .hero-canvas {
+    display: grid;
+    grid-template-columns: 1.02fr 1.08fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .hero-narrative {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent-violet);
+  }
+
+  .dot-sep {
+    opacity: 0.45;
+  }
+
+  .hero-h1 {
+    margin: 0;
+    font-size: clamp(2.15rem, 3.8vw, 3.15rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--ink-primary);
+  }
+
+  .hero-lead {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+    max-width: 50ch;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .btn-text-link {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    padding: 8px 6px;
+  }
+
+  .btn-text-link:hover {
+    color: var(--accent-violet);
+  }
+
+  .hero-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding-top: 20px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .hm-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hm-item strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .hm-item span {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  /* Right Layer: Seamless Fusion Atlas on the same light surface */
+  .hero-atlas-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .atlas-stage {
+    position: relative;
+    width: 100%;
+    height: 396px;
+  }
+
+  .atlas-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .atlas-path {
+    transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+  }
+  .atlas-path.is-lit {
+    stroke: var(--accent-violet);
+    stroke-width: 0.75;
+    opacity: 1;
+  }
+  .atlas-path.is-dim {
+    opacity: 0.28;
+  }
+
+  .atlas-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.18s var(--ease-out);
+    z-index: 2;
+  }
+
+  .atlas-node:hover,
+  .atlas-node.is-selected {
+    transform: translate(-50%, -50%) scale(1.07);
+    z-index: 5;
+  }
+
+  .core-img-wrap {
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--accent-violet);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(86, 72, 229, 0.14);
+  }
+
+  .core-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .core-caption {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-violet-deep);
+    background: #FFFFFF;
+    border: 1px solid rgba(86, 72, 229, 0.22);
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .brand-img-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .brand-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ai-img-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .ai-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .atlas-node.is-selected .ai-img-wrap,
+  .atlas-node.is-selected .brand-img-wrap {
+    border-color: var(--accent-violet);
+    box-shadow: 0 6px 18px rgba(86, 72, 229, 0.14);
+  }
+
+  .ai-caption {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  /* Quiet Editorial Readout */
+  .atlas-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .readout-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .readout-copy strong {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .readout-copy span {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .readout-link {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent-violet);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .hero-canvas {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .atlas-stage {
+      height: 350px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .editorial-hero {
+      padding: 32px 0 40px;
+    }
+    .atlas-stage {
+      height: 310px;
+    }
+    .core-img-wrap { width: 52px; height: 52px; }
+    .brand-img-wrap { width: 32px; height: 32px; }
+    .ai-img-wrap { width: 34px; height: 34px; padding: 6px; }
+    .atlas-readout { flex-direction: column; align-items: flex-start; }
+    .readout-copy span { white-space: normal; }
+  }
+</style>

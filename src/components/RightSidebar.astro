@@ -1,0 +1,430 @@
+---
+import { getAllAirports } from '@/data/airports';
+import { AI_TOOLS } from '@/data/ai-tools';
+import { getCollection } from 'astro:content';
+
+const airports = getAllAirports();
+
+const SIDEBAR_AI_SLUGS = [
+  'chatgpt',
+  'claude',
+  'gemini',
+  'deepseek',
+  'grok',
+  'perplexity',
+  'kimi',
+  'qwen',
+  'openai-codex',
+  'claude-code',
+  'cursor',
+  'windsurf',
+  'github-copilot',
+  'midjourney',
+  'sora',
+  'kling',
+  'runway',
+  'suno',
+];
+
+const sidebarAiTools = SIDEBAR_AI_SLUGS.map((s) => AI_TOOLS.find((t) => t.slug === s)).filter(Boolean) as typeof AI_TOOLS;
+
+const recentPosts = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt))
+  .slice(0, 5);
+---
+
+<aside class="right-sidebar" aria-label="机场 × AI 综合导航侧边栏">
+  <div class="rs-shell">
+    <div class="rs-header">
+      <span class="mono rs-kicker">INTEGRATED DIRECTORY</span>
+      <h2 class="rs-title">机场 × AI 导航</h2>
+    </div>
+
+    <!-- A. 机场品牌导航（固定 12 家，仅边缘节点保留唯一主推标记） -->
+    <details class="rs-group" open>
+      <summary class="rs-group-head">
+        <span>机场品牌导航（12）</span>
+        <span class="rs-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <ul class="rs-brand-list">
+        {
+          airports.map((a) => (
+            <li>
+              <a href={`/brands/${a.slug}/`} class="rs-brand-item">
+                <span class="mono rs-rank">{String(a.rank).padStart(2, '0')}</span>
+                <img src={a.logo} alt={`${a.name} Logo`} width="22" height="22" loading="lazy" />
+                <span class="rs-brand-name">{a.name}</span>
+                {a.rank === 1 && <span class="rs-flagship-tag">主推</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+
+    <!-- B. AI 工具导航（18 款核心 AI 工具，区分本站介绍页与官方网站入口） -->
+    <details class="rs-group" open>
+      <summary class="rs-group-head">
+        <span>AI 工具导航（18）</span>
+        <span class="rs-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <ul class="rs-ai-list">
+        {
+          sidebarAiTools.map((t) => (
+            <li class="rs-ai-row">
+              <a href={`/ai/tools/${t.slug}/`} class="rs-ai-main">
+                <img src={t.logo} alt={`${t.name} Logo`} width="20" height="20" loading="lazy" />
+                <span>{t.name}</span>
+              </a>
+              <a
+                href={t.officialWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rs-ext-link"
+                title={`访问 ${t.name} 官方网站`}
+                aria-label={`访问 ${t.name} 官方网站`}
+              >
+                官网↗
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+
+    <!-- C. 热门机场专题 -->
+    <details class="rs-group" open>
+      <summary class="rs-group-head">
+        <span>热门机场专题</span>
+        <span class="rs-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <ul class="rs-text-list">
+        <li><a href="/rankings/">机场推荐排行榜</a></li>
+        <li><a href="/plans/">机场套餐比较</a></li>
+        <li><a href="/articles/iplc-iepl-bgp-explained/">IPLC 与 IEPL 区别</a></li>
+        <li><a href="/brands/">12 家机场品牌档案</a></li>
+        <li><a href="/articles/ai-airport-selection-criteria/">AI 机场选择指南</a></li>
+      </ul>
+    </details>
+
+    <!-- D. 热门 AI 专题 -->
+    <details class="rs-group" open>
+      <summary class="rs-group-head">
+        <span>热门 AI 专题</span>
+        <span class="rs-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <ul class="rs-text-list">
+        <li><a href="/articles/chatgpt-airport-network-guide/">ChatGPT 使用与网络指南</a></li>
+        <li><a href="/articles/claude-airport-connection-guide/">Claude 连接与风控解析</a></li>
+        <li><a href="/articles/gemini-airport-network-guide/">Gemini 使用环境说明</a></li>
+        <li><a href="/articles/ai-coding-airport-guide/">AI 编程工具网络指南</a></li>
+        <li><a href="/troubleshooting/">AI 网络故障排查中心</a></li>
+      </ul>
+    </details>
+
+    <!-- E. 最近更新（真实文章与真实更新日期） -->
+    <details class="rs-group" open>
+      <summary class="rs-group-head">
+        <span>最近更新</span>
+        <span class="rs-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <ul class="rs-recent-list">
+        {
+          recentPosts.map((p) => (
+            <li>
+              <a href={`/articles/${p.slug}/`}>
+                <span class="rs-recent-title">{p.data.title}</span>
+                <span class="mono rs-recent-date">{p.data.updatedAt}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+
+    <!-- F. 快速导航 -->
+    <div class="rs-quick-wrap">
+      <div class="rs-quick-title">快速导航</div>
+      <div class="rs-quick-grid">
+        <a href="/recommendations/">机场推荐</a>
+        <a href="/rankings/">机场排行榜</a>
+        <a href="/brands/">品牌档案</a>
+        <a href="/plans/">套餐对比</a>
+        <a href="/ai/tools/">AI 工具图鉴</a>
+        <a href="/ai/network/">AI 网络百科</a>
+        <a href="/clients/">客户端教程</a>
+        <a href="/troubleshooting/">故障排查</a>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .right-sidebar {
+    min-width: 0;
+  }
+
+  .rs-shell {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    overflow: hidden;
+    position: sticky;
+    top: 82px;
+  }
+
+  .rs-header {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: #FAFBFD;
+  }
+
+  .rs-kicker {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+  }
+
+  .rs-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .rs-group {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .rs-group-head {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .rs-group-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .rs-chevron {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    transition: transform 0.16s ease;
+  }
+
+  .rs-group:not([open]) .rs-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .rs-brand-list,
+  .rs-ai-list,
+  .rs-text-list,
+  .rs-recent-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 12px 12px;
+  }
+
+  .rs-brand-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .rs-brand-item:hover {
+    background: var(--bg-page);
+    color: var(--ink-primary);
+  }
+
+  .rs-brand-item img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    border-radius: 5px;
+    border: 1px solid var(--border-hairline);
+    background: #fff;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .rs-rank {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    min-width: 18px;
+  }
+
+  .rs-brand-name {
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rs-flagship-tag {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-violet-soft);
+    color: var(--accent-violet-deep);
+    flex-shrink: 0;
+  }
+
+  /* AI tool rows */
+  .rs-ai-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rs-ai-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+
+  .rs-ai-row:hover {
+    background: var(--bg-page);
+  }
+
+  .rs-ai-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .rs-ai-main:hover {
+    color: var(--accent-violet);
+  }
+
+  .rs-ai-main img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .rs-ext-link {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    padding: 2px 5px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  .rs-ext-link:hover {
+    color: var(--accent-violet);
+    background: var(--accent-violet-soft);
+  }
+
+  /* Text links & recent */
+  .rs-text-list li a {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 0.83rem;
+    color: var(--ink-secondary);
+  }
+
+  .rs-text-list li a:hover {
+    background: var(--bg-page);
+    color: var(--accent-violet);
+  }
+
+  .rs-recent-list li a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 8px;
+    border-radius: 8px;
+  }
+
+  .rs-recent-list li a:hover {
+    background: var(--bg-page);
+  }
+
+  .rs-recent-title {
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.4;
+  }
+
+  .rs-recent-date {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  /* Quick nav grid */
+  .rs-quick-wrap {
+    padding: 14px 16px 16px;
+  }
+
+  .rs-quick-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+
+  .rs-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .rs-quick-grid a {
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: var(--bg-page);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-align: center;
+  }
+
+  .rs-quick-grid a:hover {
+    color: var(--accent-violet);
+    background: var(--accent-violet-soft);
+  }
+
+  @media (max-width: 1024px) {
+    .rs-shell {
+      position: static;
+    }
+  }
+</style>
+
+<script>
+  // Collapse sidebar groups by default on mobile so正文 stays first and compact
+  if (window.matchMedia('(max-width: 1024px)').matches) {
+    document.querySelectorAll('.right-sidebar .rs-group').forEach((d) => {
+      d.removeAttribute('open');
+    });
+  }
+</script>
