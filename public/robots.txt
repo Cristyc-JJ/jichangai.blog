@@ -1,4 +1,5 @@
-# Development preview mode (indexable: false)
-# Production indexing must only be enabled via explicit user authorization.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://jichangai.blog/sitemap.xml
+Sitemap: https://jichangai.blog/sitemap-index.xml

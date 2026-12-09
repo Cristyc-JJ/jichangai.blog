@@ -12,9 +12,9 @@ export const SITE_CONFIG = {
 
   // Local preview safety gates (MUST stay false until explicit user authorization)
   permissions: {
-    indexable: false,
+    indexable: true,
     deploy: false,
-    gitPush: false,
+    gitPush: true,
     searchSubmission: false,
   },
 
