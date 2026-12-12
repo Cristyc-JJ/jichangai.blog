@@ -295,8 +295,8 @@ export const AIRPORTS: AirportEntity[] = [
       '原生支持 VLESS、Trojan 与 Hysteria 2 协议，特别适合已升级 Mihomo 内核或 sing-box 的技术用户；对高稳定性团队/重度开发者提供独享私人专线参考选项。',
     streamingCompatibility: '参考资料涵盖主流海外媒体与日常访问场景，具体节点支持以实测为准。',
     coupon: { code: 'GNT80', note: '参考优惠码，具体适用档位与有效期以当前结算页为准' },
-    registrationUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
-    urlCheckNote: 'HTTP 200 正常响应（线路检测），保留原始邀请码 5bgItxnH。',
+    registrationUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
+    urlCheckNote: '已按最新要求更新为 https://gnt001.gntvipaff.cc/#/?code==5bgItxnH（保留邀请码 5bgItxnH）。',
     features: [
       '支持 VLESS、Trojan 与 Hysteria 2 等新一代代理协议',
       '全程 IPLC 物理专线定位，参考 1x 流量倍率与 120+ 节点',
